@@ -166,6 +166,7 @@ body.modo-guia .guide{display:block}
 .art::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.09;
   background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 .art.claro::after{opacity:.07;filter:invert(1)}
+.art.sg::after{display:none}
 .art .in::before{content:"";position:absolute;pointer-events:none;
   inset:calc(var(--pt) - 40px) calc(var(--px) - 40px) calc(var(--pb) - 40px) calc(var(--px) - 40px);
   --m:#ff2e93;
@@ -192,6 +193,7 @@ body.modo-guia .guide{display:block}
         <button type="button" data-m="car" aria-pressed="false">Carrusel<small>Varias diapositivas</small></button>
         <button type="button" data-m="ideas" aria-pressed="false">Ideas<small>Contenido y reels</small></button>
       </div>
+      <div id="optExport" style="margin-bottom:12px"></div>
       <div id="modoPieza">
       <section class="ideas" aria-label="Ideas para rellenar">
         <h3>Ideas para rellenar</h3>
@@ -268,6 +270,18 @@ body.modo-guia .guide{display:block}
       <li>Meter más de un mensaje por pieza: un título, un dato, una acción.</li>
     </ul>
 
+    <h2>Usar las imágenes en Premiere</h2>
+    <p class="sub">Los pasos son los que se recomiendan habitualmente para Instagram. No los verifiqué contra las especificaciones actuales de Instagram: confirmalos en su centro de ayuda.</p>
+    <ul class="rules do">
+      <li><b>Por qué se pierde calidad:</b> el grano fino y los degradés suaves (el reflejo rosa) son lo que peor comprime el video H.264: se ven manchas y bandas. Para video, usá <b>Sin grano</b>.</li>
+      <li><b>Secuencia:</b> 1080 × 1920 (vertical 9:16), con los mismos cuadros por segundo que tu material (por ejemplo 30). Importá la imagen sin escalarla: tiene que quedar al 100 %.</li>
+      <li><b>Si vas a hacer zoom o movimiento sobre la imagen,</b> exportala en <b>Alta 2×</b> (2160 × 3840) desde la compu, para que no se vea blanda al acercarla.</li>
+      <li><b>Exportar:</b> formato H.264, 1080 × 1920, perfil High, <b>Maximum Render Quality</b> activado y <b>Render at Maximum Depth</b> activado.</li>
+      <li><b>Bitrate:</b> VBR de 2 pasadas, objetivo entre 12 y 16 Mbps y máximo de 20 Mbps. Audio AAC a 320 kbps y 48 kHz.</li>
+      <li><b>No exportes en un tamaño distinto</b> al de la secuencia (por ejemplo 4K ni 1920 × 1080): Instagram lo vuelve a comprimir y se pierde más.</li>
+      <li>Instagram vuelve a comprimir todo al subirlo. Subí el archivo directo desde el celular o la compu, sin pasarlo por WhatsApp.</li>
+    </ul>
+
     <h2>Hashtags y textos</h2>
     <ul class="rules do">
       <li>Entre 3 y 5 hashtags por publicación, relevantes: marca (#alezzamdp), ciudad (#marDelPlata) y lo que muestra la publicación.</li>
@@ -297,6 +311,7 @@ body.modo-guia .guide{display:block}
 
 <script>
 const LOGO = "__LOGO__";
+const exp = {grano:true, escala:1}; // Para video: sin grano y, en compu, tamaño 2×
 const FONT_CSS = __FONTCSS__; // mismas fuentes que alezza.com.ar, incrustadas: no dependen de internet
 /* Antes de generar la imagen: fuentes cargadas, y dos pasadas (Safari/iPhone pierde tipografías e imágenes en la primera). */
 async function prepararFuentes(){
@@ -304,7 +319,7 @@ async function prepararFuentes(){
 }
 async function aPng(nodo,F){
   await prepararFuentes();
-  const o={width:F.w,height:F.h,pixelRatio:1,cacheBust:false,fontEmbedCSS:FONT_CSS,style:{transform:"none"}};
+  const o={width:F.w,height:F.h,pixelRatio:exp.escala,cacheBust:false,fontEmbedCSS:FONT_CSS,style:{transform:"none"}};
   await htmlToImage.toPng(nodo,o);          // pasada de calentamiento
   return htmlToImage.toPng(nodo,o);         // imagen final
 }
@@ -427,7 +442,7 @@ function dibujar(){
   const bgSrc = d.fondo || (estado.plantilla==="evento" ? d.foto : "");
   const bg = bgSrc ? `<div class="bgimg" style="background-image:url('${bgSrc}')"></div>` : "";
   const st=`width:${F.w}px;height:${F.h}px;--pt:${F.pt}px;--pb:${F.pb}px;--px:${F.px}px;--gap:${F.gap}px;--f-t:${F.t}px;--f-lead:${F.lead}px;--f-chip:${F.chip}px;--f-mono:${F.mono}px;--f-precio:${F.precio}px;--f-cta:${F.cta}px;--f-foot:${F.foot}px;--logo:${F.logo}px;--f-big:${F.big}px;--f-quote:${F.quote}px`;
-  document.getElementById("art").innerHTML=`<div class="art ${estado.tema==="claro"?"claro":""} ${F.css}" id="pieza" style="${st}">${bg}<div class="in">${P.render(d)}</div></div>`;
+  document.getElementById("art").innerHTML=`<div class="art ${estado.tema==="claro"?"claro":""} ${exp.grano?"":"sg"} ${F.css}" id="pieza" style="${st}">${bg}<div class="in">${P.render(d)}</div></div>`;
   { const cp=document.getElementById("pCap"); if(cp&&!estado.capEditado){ cp.value=captionPieza(); estado.cap=cp.value; } }
   ajustar();
 }
@@ -467,7 +482,7 @@ async function descargar(){
     await document.fonts.ready;
     const F=FORMATOS[estado.formato], n=document.getElementById("pieza");
     const url=await aPng(n,F);
-    const nombre=`alezza-${estado.plantilla}-${estado.formato}.png`;
+    const nombre=`alezza-${estado.plantilla}-${estado.formato}${exp.grano?"":"-sin-grano"}${exp.escala>1?"@2x":""}.png`;
     if(esMovil()) await entregar([[url,nombre]]);
     else {const a=document.createElement("a");a.href=url;a.download=nombre;a.click();}
   }catch(e){alert("No se pudo generar la imagen. Probá de nuevo o con otra foto.\n"+e)}
@@ -652,7 +667,7 @@ function dibujarCar(){
   car.i=Math.max(0,Math.min(car.i,n-1)); const s=car.slides[car.i];
   const fs=s.fondo||(s.lay==="portada"?s.foto:"");
   const bg=fs?`<div class="bgimg" style="background-image:url('${fs}')"></div>`:"";
-  document.getElementById("art").innerHTML=`<div class="art ${car.tema==="claro"?"claro":""} ${F.css}" id="pieza" style="${varsF(F)}">${bg}<div class="in">${slideHTML(s,car.i,n)}</div></div>`;
+  document.getElementById("art").innerHTML=`<div class="art ${car.tema==="claro"?"claro":""} ${exp.grano?"":"sg"} ${F.css}" id="pieza" style="${varsF(F)}">${bg}<div class="in">${slideHTML(s,car.i,n)}</div></div>`;
   document.getElementById("nPos").textContent=`${car.i+1} / ${n}`;
   ajustar();
 }
@@ -676,7 +691,7 @@ async function bajarCar(todas){
     for(const k of idx){ car.i=k; dibujarCar(); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
       imgs.push(await aPng(document.getElementById("pieza"),F)); }
     car.i=keep; dibujarCar();
-    const nom=k=>`alezza-carrusel-${String(k+1).padStart(2,"0")}.png`;
+    const nom=k=>`alezza-carrusel-${String(k+1).padStart(2,"0")}${exp.grano?"":"-sin-grano"}${exp.escala>1?"@2x":""}.png`;
     if(esMovil()) await entregar(imgs.map((u,k)=>[u,nom(todas?k:keep)]));
     else if(!todas) bajar(imgs[0],nom(keep));
     else if(typeof JSZip!=="undefined"){ const z=new JSZip(); imgs.forEach((u,k)=>z.file(nom(k),u.split(",")[1],{base64:true}));
@@ -897,10 +912,23 @@ function chipsPil(){
 }
 document.getElementById("iCont").onclick=generarContenido;
 document.getElementById("iReel").onclick=generarReels;
+/* Opciones para usar las imágenes en video (Premiere): sin grano y tamaño 2× (solo compu; el iPhone no aguanta imágenes tan grandes). */
+function optExport(){
+  const r=document.getElementById("optExport"), movil=esMovil();
+  const sg=(arr,act)=>arr.map(([v,n,sm])=>`<button type="button" data-v="${v}" aria-pressed="${act===v}">${n}${sm?`<small>${sm}</small>`:""}</button>`).join("");
+  r.innerHTML=`<label class="f" style="margin-top:0">Para video (Premiere, reels)</label>
+    <div class="seg" id="oGrano">${sg([["con","Con grano","Para publicar"],["sin","Sin grano","Para video"]],exp.grano?"con":"sin")}</div>
+    ${movil?"":`<div class="seg" id="oEsc" style="margin-top:6px">${sg([["1","Normal","1080 px"],["2","Alta 2×","2160 px"]],String(exp.escala))}</div>`}`;
+  const redibujar=()=>{ estado.modo==="car"?dibujarCar():dibujar(); };
+  r.querySelector("#oGrano").onclick=e=>{const b=e.target.closest("button");if(!b)return;exp.grano=b.dataset.v==="con";optExport();redibujar()};
+  const es=r.querySelector("#oEsc"); if(es) es.onclick=e=>{const b=e.target.closest("button");if(!b)return;exp.escala=+b.dataset.v;optExport()};
+}
+optExport();
 chipsPil();
 { const base=setModo;
   setModo=function(m){
     const ver=m==="ideas", st=document.getElementById("stage");
+    document.getElementById("optExport").hidden=ver;
     document.getElementById("modoIdeas").hidden=!ver; document.getElementById("ideasView").hidden=!ver;
     document.getElementById("frame").hidden=ver; st.classList.toggle("ver-ideas",ver);
     if(ver){ estado.modo="ideas";
