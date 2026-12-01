@@ -294,6 +294,8 @@ const FORMATOS = {
   post:{n:"Post",s:"1080×1350",w:1080,h:1350,css:"post",pt:80,pb:80,px:80,gap:36,t:112,lead:36,chip:32,mono:28,precio:68,cta:40,foot:26,logo:58,big:230,quote:96},
   cuadrado:{n:"Cuadrado",s:"1080×1080",w:1080,h:1080,css:"sq",pt:72,pb:72,px:72,gap:28,t:96,lead:32,chip:30,mono:26,precio:60,cta:38,foot:24,logo:52,big:190,quote:84}
 };
+/* Las fotos del celular pesan varios MB: se achican a 1600 px antes de usarlas. */
+function reducirFoto(file,max=1600){return new Promise((ok,err)=>{const r=new FileReader();r.onerror=err;r.onload=()=>{const im=new Image();im.onerror=err;im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.9))};im.src=r.result};r.readAsDataURL(file)})}
 const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/\n/g,"<br>");
 const foto = (src,extra="") => `<div class="foto ${src?"":"vacia"}" style="${src?`background-image:url('${src}')`:""}">${extra}</div>`;
 const foot = () => `<div class="foot"><img src="${LOGO}" alt="ALEZZA"><span>@alezzamdp · Mar del Plata</span></div>`;
@@ -312,11 +314,11 @@ const PLANTILLAS = {
       <div class="pair">${foto(d.fa,'<span class="tag">ANTES</span>')}${foto(d.fb,'<span class="tag">DESPUÉS</span>')}</div>
       <p class="lead">${esc(d.texto)}</p><span class="cta">${esc(d.cta)}</span>${foot()}`},
   tip:{n:"Consejo de Bruno",
-    campos:[["kicker","Etiqueta","text","TIP DE BRUNO"],["titulo","Pregunta","area","¿Cada cuánto conviene repetir el interior?"],["big","Respuesta grande","text","Cada 6 meses"],["texto","Detalle","area","Así se mantiene el auto cuidado con el paso del tiempo."]],
+    campos:[["kicker","Etiqueta","text","TIP DE BRUNO"],["titulo","Pregunta","area","¿Cada cuánto conviene repetir el interior?"],["big","Respuesta grande","text","Cada 6 meses"],["texto","Detalle","area","Así se mantiene el auto cuidado con el paso del tiempo."],["fondo","Foto de fondo (opcional)","foto",""]],
     render:d=>`<span class="mono">${esc(d.kicker)}</span><h2 class="t">${esc(d.titulo)}</h2><div class="grow"></div>
       <div class="big">${esc(d.big)}</div><p class="lead">${esc(d.texto)}</p><div class="grow"></div>${foot()}`},
   frase:{n:"Frase personal",
-    campos:[["texto","Frase (usá *asteriscos* para resaltar en rosa)","area","Escribí acá lo que quieras decir, con tu voz."],["nombre","Firma","text","Bruno"],["rol","Detalle de la firma","text","ALEZZA · Mar del Plata"],["foto","Tu foto (opcional)","foto",""]],
+    campos:[["texto","Frase (usá *asteriscos* para resaltar en rosa)","area","Escribí acá lo que quieras decir, con tu voz."],["nombre","Firma","text","Bruno"],["rol","Detalle de la firma","text","ALEZZA · Mar del Plata"],["fondo","Foto de fondo (opcional)","foto",""],["foto","Tu foto en la firma (opcional)","foto",""]],
     render:d=>{const q=esc(d.texto).replace(/\*(.+?)\*/g,"<em>$1</em>");return `<span class="mono">ALEZZA</span><div class="grow"></div><p class="quote">“${q}”</p><div class="grow"></div>
       <div class="persona">${d.foto?`<div class="av" style="background-image:url('${d.foto}')"></div>`:""}<div><b>${esc(d.nombre)}</b><small>${esc(d.rol)}</small></div></div>${foot()}`}},
   evento:{n:"Evento o anuncio",
@@ -371,7 +373,8 @@ function datosDe(p){ if(!estado.datos[p]){estado.datos[p]={};PLANTILLAS[p].campo
 function dibujar(){
   if(estado.modo==="car" && typeof dibujarCar==="function") return dibujarCar();
   const F=FORMATOS[estado.formato], P=PLANTILLAS[estado.plantilla], d=datosDe(estado.plantilla);
-  const bg = (estado.plantilla==="evento" && d.foto) ? `<div class="bgimg" style="background-image:url('${d.foto}')"></div>` : "";
+  const bgSrc = d.fondo || (estado.plantilla==="evento" ? d.foto : "");
+  const bg = bgSrc ? `<div class="bgimg" style="background-image:url('${bgSrc}')"></div>` : "";
   const st=`width:${F.w}px;height:${F.h}px;--pt:${F.pt}px;--pb:${F.pb}px;--px:${F.px}px;--gap:${F.gap}px;--f-t:${F.t}px;--f-lead:${F.lead}px;--f-chip:${F.chip}px;--f-mono:${F.mono}px;--f-precio:${F.precio}px;--f-cta:${F.cta}px;--f-foot:${F.foot}px;--logo:${F.logo}px;--f-big:${F.big}px;--f-quote:${F.quote}px`;
   document.getElementById("art").innerHTML=`<div class="art ${estado.tema==="claro"?"claro":""} ${F.css}" id="pieza" style="${st}">${bg}<div class="in">${P.render(d)}</div></div>`;
   ajustar();
@@ -394,7 +397,7 @@ function controles(){
   PLANTILLAS[estado.plantilla].campos.forEach(([k,lab,tipo])=>{
     const l=document.createElement("label");l.className="f";l.textContent=lab;c.appendChild(l);
     if(tipo==="foto"){const i=document.createElement("input");i.type="file";i.accept="image/*";
-      i.onchange=()=>{const fl=i.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{d[k]=r.result;dibujar()};r.readAsDataURL(fl)};c.appendChild(i);
+      i.onchange=()=>{const fl=i.files[0];if(!fl)return;reducirFoto(fl).then(u=>{d[k]=u;controles();dibujar()}).catch(()=>alert("No se pudo leer esa foto. Probá con otra."))};c.appendChild(i);
       if(d[k]){const q=document.createElement("button");q.textContent="Quitar foto";q.className="seg";q.style.cssText="margin-top:6px;padding:6px 10px;border-radius:8px;border:1px solid var(--ui-line);background:none;color:var(--ui-fg);cursor:pointer";q.onclick=()=>{d[k]="";controles();dibujar()};c.appendChild(q)}
     } else {const e=document.createElement(tipo==="area"?"textarea":"input");if(tipo!=="area")e.type="text";e.value=d[k];e.oninput=()=>{d[k]=e.value;dibujar()};c.appendChild(e)}
   });
@@ -442,10 +445,10 @@ if(document.fonts)document.fonts.ready.then(dibujar);
 <script>
 /* ===================== CARRUSELES ===================== */
 const car={tipo:"embudo",formato:"post",tema:"oscuro",i:0,slides:[],caption:"",capEditado:false};
-const S=(lay,et,o={})=>({lay,et,kicker:"",titulo:"",texto:"",big:"",foto:"",l1:"",p1:"",l2:"",p2:"",cta:"",...o});
+const S=(lay,et,o={})=>({lay,et,kicker:"",titulo:"",texto:"",big:"",foto:"",fondo:"",l1:"",p1:"",l2:"",p2:"",cta:"",...o});
 const LAY={portada:"Portada",texto:"Texto",big:"Dato grande",foto:"Con foto",cierre:"Cierre con CTA"};
-const CAMPOS={portada:["kicker","titulo","texto","foto"],texto:["kicker","titulo","texto"],big:["kicker","big","texto"],foto:["kicker","titulo","texto","foto"],cierre:["kicker","titulo","l1","p1","l2","p2","cta"]};
-const ROT={kicker:"Etiqueta",titulo:"Título",texto:"Texto (usá «- » al inicio para hacer una lista)",big:"Dato grande",foto:"Foto",l1:"Precio 1 · nombre",p1:"Precio 1 · valor",l2:"Precio 2 · nombre",p2:"Precio 2 · valor",cta:"Botón (un solo pedido)"};
+const CAMPOS={portada:["kicker","titulo","texto","foto"],texto:["kicker","titulo","texto","fondo"],big:["kicker","big","texto","fondo"],foto:["kicker","titulo","texto","foto"],cierre:["kicker","titulo","l1","p1","l2","p2","cta","fondo"]};
+const ROT={kicker:"Etiqueta",titulo:"Título",texto:"Texto (usá «- » al inicio para hacer una lista)",big:"Dato grande",foto:"Foto",fondo:"Foto de fondo (opcional)",l1:"Precio 1 · nombre",p1:"Precio 1 · valor",l2:"Precio 2 · nombre",p2:"Precio 2 · valor",cta:"Botón (un solo pedido)"};
 const AREA=new Set(["titulo","texto"]);
 const HINTS={
   "Atención":"Una pregunta o un dato que le importe a tu cliente. Corto, sin explicar nada todavía.",
@@ -588,7 +591,8 @@ function slideHTML(s,i,n){
 function dibujarCar(){
   const F=FORMATOS[car.formato], n=car.slides.length; if(!n) return;
   car.i=Math.max(0,Math.min(car.i,n-1)); const s=car.slides[car.i];
-  const bg=(s.lay==="portada"&&s.foto)?`<div class="bgimg" style="background-image:url('${s.foto}')"></div>`:"";
+  const fs=s.fondo||(s.lay==="portada"?s.foto:"");
+  const bg=fs?`<div class="bgimg" style="background-image:url('${fs}')"></div>`:"";
   document.getElementById("art").innerHTML=`<div class="art ${car.tema==="claro"?"claro":""} ${F.css}" id="pieza" style="${varsF(F)}">${bg}<div class="in">${slideHTML(s,car.i,n)}</div></div>`;
   document.getElementById("nPos").textContent=`${car.i+1} / ${n}`;
   ajustar();
@@ -667,9 +671,9 @@ function editorCar(){
   lay.querySelector("#cLay").onchange=e=>{sl.lay=e.target.value;editorCar();dibujarCar()};
   CAMPOS[sl.lay].forEach(k=>{
     const l=document.createElement("label");l.className="f";l.textContent=ROT[k];ed.appendChild(l);
-    if(k==="foto"){const i=document.createElement("input");i.type="file";i.accept="image/*";
-      i.onchange=()=>{const fl=i.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{sl.foto=r.result;editorCar();dibujarCar()};r.readAsDataURL(fl)};ed.appendChild(i);
-      if(sl.foto){const q=document.createElement("button");q.type="button";q.textContent="Quitar foto";q.style.cssText="margin-top:6px;padding:6px 10px;border-radius:8px;border:1px solid var(--ui-line);background:none;color:var(--ui-fg);cursor:pointer";q.onclick=()=>{sl.foto="";editorCar();dibujarCar()};ed.appendChild(q)}
+    if(k==="foto"||k==="fondo"){const i=document.createElement("input");i.type="file";i.accept="image/*";
+      i.onchange=()=>{const fl=i.files[0];if(!fl)return;reducirFoto(fl).then(u=>{sl[k]=u;editorCar();dibujarCar()}).catch(()=>alert("No se pudo leer esa foto. Probá con otra."))};ed.appendChild(i);
+      if(sl[k]){const q=document.createElement("button");q.type="button";q.textContent="Quitar foto";q.style.cssText="margin-top:6px;padding:6px 10px;border-radius:8px;border:1px solid var(--ui-line);background:none;color:var(--ui-fg);cursor:pointer";q.onclick=()=>{sl[k]="";editorCar();dibujarCar()};ed.appendChild(q)}
     } else {
       const e=document.createElement(AREA.has(k)?"textarea":"input"); if(!AREA.has(k)) e.type="text";
       if(k==="cta"){e.setAttribute("list","ctaSug")}
