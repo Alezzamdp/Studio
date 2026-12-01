@@ -5,7 +5,7 @@ Herramienta para crear flyers, historias, posts y carruseles con la marca de ALE
 ## Cómo usarlo
 
 - **En el iPhone:** abrí la dirección en Safari, tocá **Compartir** y después **Agregar a pantalla de inicio**. Se instala como una app.
-- **En la compu:** abrí `index.html` con un navegador con internet (carga las tipografías y la librería de descarga).
+- **En la compu:** abrí `index.html` con cualquier navegador. Funciona sin internet: las tipografías (Geist, DM Sans e IBM Plex Mono, las mismas de alezza.com.ar) y las librerías de descarga van incrustadas, así las imágenes siempre salen con la letra correcta.
 
 ## Qué trae
 
@@ -22,7 +22,7 @@ El código fuente es `src/brand.html`. Después de editarlo, corré:
 python build.py
 ```
 
-Eso arma `index.html` con el logo incrustado.
+Eso arma `index.html` con el logo, las tipografías (`fonts/`) y las librerías (`libs/`) incrustados.
 
 ## Reglas de contenido
 

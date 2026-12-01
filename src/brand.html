@@ -12,11 +12,9 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>ALEZZA · Estudio de marca</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Geist:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>/*__FONTS__*/</style>
+<script>/*__LIB_H2I__*/</script>
+<script>/*__LIB_ZIP__*/</script>
 <style>
 :root{
   --negro:#0a0a0a; --blanco:#ffffff; --hueso:#f5f5f5; --rosa:#ff2e93; --rosa-txt:#d4006c;
@@ -289,6 +287,17 @@ body.modo-guia .guide{display:block}
 
 <script>
 const LOGO = "__LOGO__";
+const FONT_CSS = __FONTCSS__; // mismas fuentes que alezza.com.ar, incrustadas: no dependen de internet
+/* Antes de generar la imagen: fuentes cargadas, y dos pasadas (Safari/iPhone pierde tipografías e imágenes en la primera). */
+async function prepararFuentes(){
+  try{ await Promise.all(['600 64px Geist','500 64px Geist','400 32px "DM Sans"','500 32px "DM Sans"','700 32px "DM Sans"','400 24px "IBM Plex Mono"','500 24px "IBM Plex Mono"'].map(f=>document.fonts.load(f,"AaÁáñ¿?$0123456789"))); await document.fonts.ready; }catch(e){}
+}
+async function aPng(nodo,F){
+  await prepararFuentes();
+  const o={width:F.w,height:F.h,pixelRatio:1,cacheBust:false,fontEmbedCSS:FONT_CSS,style:{transform:"none"}};
+  await htmlToImage.toPng(nodo,o);          // pasada de calentamiento
+  return htmlToImage.toPng(nodo,o);         // imagen final
+}
 const FORMATOS = {
   historia:{n:"Historia",s:"1080×1920",w:1080,h:1920,css:"story",pt:230,pb:310,px:80,gap:44,t:128,lead:40,chip:34,mono:30,precio:76,cta:42,foot:28,logo:64,big:260,quote:104},
   post:{n:"Post",s:"1080×1350",w:1080,h:1350,css:"post",pt:80,pb:80,px:80,gap:36,t:112,lead:36,chip:32,mono:28,precio:68,cta:40,foot:26,logo:58,big:230,quote:96},
@@ -407,7 +416,7 @@ async function descargar(){
   try{
     await document.fonts.ready;
     const F=FORMATOS[estado.formato], n=document.getElementById("pieza");
-    const url=await htmlToImage.toPng(n,{width:F.w,height:F.h,pixelRatio:1,cacheBust:true,style:{transform:"none"}});
+    const url=await aPng(n,F);
     const nombre=`alezza-${estado.plantilla}-${estado.formato}.png`;
     if(esMovil()) await entregar([[url,nombre]]);
     else {const a=document.createElement("a");a.href=url;a.download=nombre;a.click();}
@@ -615,7 +624,7 @@ async function bajarCar(todas){
     await document.fonts.ready; const F=FORMATOS[car.formato], keep=car.i, imgs=[];
     const idx=todas?car.slides.map((_,k)=>k):[car.i];
     for(const k of idx){ car.i=k; dibujarCar(); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-      imgs.push(await htmlToImage.toPng(document.getElementById("pieza"),{width:F.w,height:F.h,pixelRatio:1,cacheBust:true,style:{transform:"none"}})); }
+      imgs.push(await aPng(document.getElementById("pieza"),F)); }
     car.i=keep; dibujarCar();
     const nom=k=>`alezza-carrusel-${String(k+1).padStart(2,"0")}.png`;
     if(esMovil()) await entregar(imgs.map((u,k)=>[u,nom(todas?k:keep)]));
