@@ -296,7 +296,7 @@ body.modo-guia .guide{display:block}
 
     <h2>Hashtags y textos</h2>
     <ul class="rules do">
-      <li>Entre 3 y 5 hashtags por publicación, relevantes: marca (#alezzamdp), ciudad (#marDelPlata) y lo que muestra la publicación.</li>
+      <li>Pocos hashtags y relevantes. Según medios de tecnología, Instagram permite hasta 5 por publicación (no lo pude confirmar en una página oficial). Mosseri dijo que pocos y específicos rinden mejor que una lista larga. Usá: marca (#alezzamdp), ciudad (#marDelPlata) y lo que muestra la publicación.</li>
       <li>No aumentan el alcance por sí solos. Lo que más pesa es el texto: nombrá el servicio y "Mar del Plata".</li>
       <li>Evitá grupos de 30 hashtags genéricos como #cars o #instagood.</li>
       <li>Alterná dos publicaciones del taller por cada una personal.</li>
@@ -315,8 +315,9 @@ body.modo-guia .guide{display:block}
     <h2>Formatos</h2>
     <ul class="rules">
       <li><b>Historia / reel</b> 1080 × 1920 (9:16). Instagram tapa ~250 px arriba y ~340 px abajo: el texto va en el medio. En el estudio se ven con las guías rosas.</li>
-      <li><b>Post vertical</b> 1080 × 1350 (4:5). Es el que más lugar ocupa en el feed y no se corta. En la grilla del perfil se muestra en 3:4: se pierden unos 34 px a cada costado, por eso los márgenes son de 90 px.</li>
-      <li><b>Cuadrado</b> 1080 × 1080 (1:1). Se ve entero en el feed, pero la grilla del perfil lo recorta a 3:4 y pierde 135 px a cada lado. Por eso el texto queda dentro de los 150 px del medio.</li>
+      <li><b>Post 3:4</b> 1080 × 1440. Es el formato recomendado: según la ayuda de Instagram el feed acepta de 1.91:1 hasta 3:4, y la grilla del perfil muestra 3:4, así que la imagen entra completa y no se recorta.</li>
+      <li><b>Post 4:5</b> 1080 × 1350. Sigue funcionando en el feed, pero en la grilla del perfil pierde unos 34 px a cada costado: por eso los márgenes son de 90 px. Sirve si querés programar con una herramienta externa, cuya API todavía pide 4:5.</li>
+      <li><b>Cuadrado</b> 1080 × 1080. Se ve entero en el feed, pero la grilla lo recorta y pierde 135 px a cada lado; el texto queda dentro de los 150 px del medio.</li>
       <li>Usá siempre estas medidas exactas: si subís otra proporción, Instagram recorta o agrega bordes. Una foto propia tiene que medir al menos 1080 px de ancho para no verse blanda.</li>
       <li>Si algo invade una zona tapada o se sale, el estudio lo avisa debajo de la imagen y antes de descargar.</li>
     </ul>
@@ -339,7 +340,8 @@ async function aPng(nodo,F){
 }
 const FORMATOS = {
   historia:{n:"Historia",s:"1080×1920",w:1080,h:1920,css:"story",pt:250,pb:340,px:80,gap:36,t:112,lead:40,chip:34,mono:30,precio:76,cta:42,foot:28,logo:64,big:210,quote:104},
-  post:{n:"Post",s:"1080×1350",w:1080,h:1350,css:"post",pt:80,pb:80,px:90,gap:36,t:112,lead:36,chip:32,mono:28,precio:68,cta:40,foot:26,logo:58,big:230,quote:96},
+  vertical:{n:"Post 3:4",s:"1080×1440",w:1080,h:1440,css:"post",pt:80,pb:80,px:80,gap:34,t:104,lead:36,chip:32,mono:28,precio:68,cta:40,foot:26,logo:58,big:200,quote:96},
+  post:{n:"Post 4:5",s:"1080×1350",w:1080,h:1350,css:"post",pt:80,pb:80,px:90,gap:36,t:112,lead:36,chip:32,mono:28,precio:68,cta:40,foot:26,logo:58,big:230,quote:96},
   cuadrado:{n:"Cuadrado",s:"1080×1080",w:1080,h:1080,css:"sq",pt:72,pb:72,px:150,gap:26,t:80,lead:30,chip:28,mono:24,precio:54,cta:34,foot:22,logo:48,big:160,quote:72}
 };
 /* Las fotos del celular pesan varios MB: se achican a 1600 px antes de usarlas. */
@@ -383,32 +385,32 @@ const IDEAS = [
   // --- Mi recorrido (frases)
   {c:0,t:"Recorrer agencias sin que me conozcan",p:"frase",f:"historia",d:{texto:"Recorrí agencias presentándome sin que nadie me conozca. Muchas veces me dijeron que no. *Volví igual.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
   {c:0,t:"Mi primer auto para vender",p:"frase",f:"historia",d:{texto:"Mi primer auto para vender lo choqué. Fue un golpe duro. *Y acá sigo aprendiendo.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
-  {c:0,t:"Por qué creé ALEZZA",p:"frase",f:"post",d:{texto:"Creé ALEZZA para hacer las cosas bien. *No es solo lavar autos:* es preparar el auto para que se vea y se conserve mejor.",nombre:"Bruno",rol:"Fundador de ALEZZA"}},
+  {c:0,t:"Por qué creé ALEZZA",p:"frase",f:"vertical",d:{texto:"Creé ALEZZA para hacer las cosas bien. *No es solo lavar autos:* es preparar el auto para que se vea y se conserve mejor.",nombre:"Bruno",rol:"Fundador de ALEZZA"}},
   {c:0,t:"Todavía estoy buscando mi lugar",p:"frase",f:"historia",d:{texto:"Todavía no llegué a donde quiero. *Pero sigo construyendo mi lugar* en un rubro que me gusta.",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
-  {c:0,t:"Dudé, pero no me quedé quieto",p:"frase",f:"post",d:{texto:"Hubo días en que dudé de todo. Cuando algo no funcionaba, *buscaba otra manera de seguir.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:0,t:"Dudé, pero no me quedé quieto",p:"frase",f:"vertical",d:{texto:"Hubo días en que dudé de todo. Cuando algo no funcionaba, *buscaba otra manera de seguir.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
   {c:0,t:"Ofrecí servicios cientos de veces",p:"frase",f:"cuadrado",d:{texto:"Ofrecí mis servicios muchas veces sin conseguir clientes. *Cada no me enseñó algo.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
-  {c:0,t:"Me sentí fuera de lugar",p:"frase",f:"post",d:{texto:"Me sentí fuera de lugar entre gente con su negocio ya armado. *Aun así volví.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:0,t:"Me sentí fuera de lugar",p:"frase",f:"vertical",d:{texto:"Me sentí fuera de lugar entre gente con su negocio ya armado. *Aun así volví.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
   {c:0,t:"Gustar el rubro y vivir de él",p:"frase",f:"historia",d:{texto:"Una cosa es que te guste un rubro y otra vivir de él. *Todavía estoy aprendiendo la diferencia.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
   {c:0,t:"Insistir no es acertar",p:"frase",f:"cuadrado",d:{texto:"Insistir no es lo mismo que acertar. *Hubo errores y los cuento tal como fueron.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
-  {c:0,t:"Cada error pesa más al empezar",p:"frase",f:"post",d:{texto:"Cuando empezás, cada error pesa más. *Por eso hoy pienso mejor cada decisión.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:0,t:"Cada error pesa más al empezar",p:"frase",f:"vertical",d:{texto:"Cuando empezás, cada error pesa más. *Por eso hoy pienso mejor cada decisión.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
   {c:0,t:"No sé cómo termina esto",p:"frase",f:"historia",d:{texto:"No sé cómo termina mi camino en este rubro. *Sé que cada vez que dudé, busqué otra manera de seguir.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
-  {c:1,t:"Ganas, herramientas y capacidad",p:"frase",f:"post",d:{texto:"Tener herramientas, ganas y capacidad no alcanza. *Hay que saber llegar al cliente.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
-  {c:1,t:"El mercado no se adapta a vos",p:"tip",f:"post",d:{kicker:"LO QUE APRENDÍ",titulo:"¿El mercado se adapta a lo que necesitás vender?",big:"No se adapta",texto:"Hay que entender qué necesita el otro y por qué te elegiría a vos."}},
+  {c:1,t:"Ganas, herramientas y capacidad",p:"frase",f:"vertical",d:{texto:"Tener herramientas, ganas y capacidad no alcanza. *Hay que saber llegar al cliente.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:1,t:"El mercado no se adapta a vos",p:"tip",f:"vertical",d:{kicker:"LO QUE APRENDÍ",titulo:"¿El mercado se adapta a lo que necesitás vender?",big:"No se adapta",texto:"Hay que entender qué necesita el otro y por qué te elegiría a vos."}},
   {c:1,t:"Si el cliente no ve el valor",p:"tip",f:"cuadrado",d:{kicker:"LO QUE APRENDÍ",titulo:"¿Y si el cliente no ve el valor de lo que ofrezco?",big:"Entendé por qué",texto:"Puede ser que la propuesta no sea clara, el precio no tenga sentido o falte confianza."}},
   // --- Lo que aprendí (tips)
   {c:1,t:"Tener ganas no alcanza",p:"tip",f:"historia",d:{kicker:"LO QUE APRENDÍ",titulo:"¿Alcanza con tener ganas y buenas herramientas?",big:"No alcanza",texto:"Hay que saber llegar al cliente, generar confianza y cerrar."}},
-  {c:1,t:"Una idea no es un negocio",p:"tip",f:"post",d:{kicker:"LO QUE APRENDÍ",titulo:"¿Tener una idea es tener un negocio?",big:"No siempre",texto:"Podés imaginar un servicio y no conseguir un solo cliente. Hay que probarlo."}},
+  {c:1,t:"Una idea no es un negocio",p:"tip",f:"vertical",d:{kicker:"LO QUE APRENDÍ",titulo:"¿Tener una idea es tener un negocio?",big:"No siempre",texto:"Podés imaginar un servicio y no conseguir un solo cliente. Hay que probarlo."}},
   {c:1,t:"Cuando un cliente no contrata",p:"tip",f:"historia",d:{kicker:"LO QUE APRENDÍ",titulo:"¿Qué mirar cuando un cliente no contrata?",big:"Tu propuesta",texto:"A veces no es el cliente: la propuesta no es clara, el precio no tiene sentido o falta confianza."}},
-  {c:1,t:"Cuando te dicen que no",p:"tip",f:"post",d:{kicker:"LO QUE APRENDÍ",titulo:"¿Qué hago cuando me dicen que no?",big:"Otro enfoque",texto:"Modificar la propuesta, buscar otro cliente u otra oportunidad. Pero sin repetir lo mismo."}},
+  {c:1,t:"Cuando te dicen que no",p:"tip",f:"vertical",d:{kicker:"LO QUE APRENDÍ",titulo:"¿Qué hago cuando me dicen que no?",big:"Otro enfoque",texto:"Modificar la propuesta, buscar otro cliente u otra oportunidad. Pero sin repetir lo mismo."}},
   {c:1,t:"Cómo entrar a una agencia",p:"tip",f:"cuadrado",d:{kicker:"LO QUE APRENDÍ",titulo:"¿Qué abre la puerta de una agencia?",big:"Confianza",texto:"No alcanza con una buena idea. Hay que demostrar con trabajo."}},
   // --- Consejos del taller (datos de la web y de lo que contó el dueño)
   {c:2,t:"Cada cuánto repetir el interior",p:"tip",f:"historia",d:{kicker:"TIP DE BRUNO",titulo:"¿Cada cuánto conviene repetir el interior?",big:"Cada 6 meses",texto:"Así el auto se mantiene cuidado con el paso del tiempo."}},
-  {c:2,t:"Después de corregir la pintura",p:"tip",f:"post",d:{kicker:"TIP DE BRUNO",titulo:"¿Qué se hace después de corregir la pintura?",big:"Sellarla",texto:"Con sellador acrílico o cerámico, según lo que necesite el auto, para proteger el trabajo."}},
+  {c:2,t:"Después de corregir la pintura",p:"tip",f:"vertical",d:{kicker:"TIP DE BRUNO",titulo:"¿Qué se hace después de corregir la pintura?",big:"Sellarla",texto:"Con sellador acrílico o cerámico, según lo que necesite el auto, para proteger el trabajo."}},
   {c:2,t:"Cuánto tarda una preparación integral",p:"tip",f:"cuadrado",d:{kicker:"DETRÁS DEL TALLER",titulo:"¿Cuánto tarda una preparación integral?",big:"Hasta 2 días",texto:"Depende de lo que haya que hacer en cada auto."}},
-  {c:2,t:"Garantía sobre los detalles",p:"tip",f:"post",d:{kicker:"TIP DE BRUNO",titulo:"¿Tiene garantía el trabajo?",big:"Sobre los detalles",texto:"Si se nos pasa algo, lo resolvemos. Mi estándar busca que no ocurra."}},
+  {c:2,t:"Garantía sobre los detalles",p:"tip",f:"vertical",d:{kicker:"TIP DE BRUNO",titulo:"¿Tiene garantía el trabajo?",big:"Sobre los detalles",texto:"Si se nos pasa algo, lo resolvemos. Mi estándar busca que no ocurra."}},
   {c:2,t:"Te explico hasta dónde corregimos",p:"frase",f:"historia",d:{texto:"Antes de empezar te explico hasta dónde vamos a corregir la parte estética. *Sin sorpresas.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
   {c:2,t:"Pack full con precios",p:"servicio",f:"historia",d:{kicker:"EL MÁS COMPLETO",titulo:"Pack full",texto:"Detailing completo en Mar del Plata",l1:"Auto",p1:"$250.000",l2:"Camioneta",p2:"$300.000",cta:"Pedí tu turno por WhatsApp"}},
-  {c:2,t:"Corrección de rayas, antes y después",p:"antes",f:"post",d:{titulo:"Corrección de rayas en 2 pasos",texto:"Mar del Plata",cta:"Turnos por WhatsApp"}},
+  {c:2,t:"Corrección de rayas, antes y después",p:"antes",f:"vertical",d:{titulo:"Corrección de rayas en 2 pasos",texto:"Mar del Plata",cta:"Turnos por WhatsApp"}},
   // --- Para conversar (cercano, sin promesas)
   {c:3,t:"Me gustan los autos, el detail y los eventos",p:"frase",f:"cuadrado",d:{texto:"Me gustan los autos, el detail y los eventos. *Desde acá te cuento todo.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
   {c:3,t:"Un evento al que fui",p:"frase",f:"historia",d:{texto:"Estuve en [nombre del evento]. *Lo que más me gustó:* [completá con tu experiencia].",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
@@ -416,7 +418,7 @@ const IDEAS = [
   {c:3,t:"Si vas a vender tu auto",p:"tip",f:"historia",d:{kicker:"DESDE LA VENTA",titulo:"Si vas a vender tu auto, ¿qué mirás primero?",big:"El estado",texto:"Presentación e interior pesan en cómo lo ve el comprador. Te cuento qué conviene hacer y qué no."}}
 ];
 const estado = {formato:"historia",plantilla:"servicio",tema:"oscuro",datos:{},cat:0,tags:null,tagsKey:null,cap:"",capEditado:false};
-/* Hashtags: pocos y relevantes (3 a 5). Marca + ciudad + lo que muestra la publicación. */
+/* Hashtags: pocos y relevantes (Instagram permite hasta 5 por publicación, según medios; no lo pude confirmar en una página oficial). Marca + ciudad + lo que muestra la publicación. */
 const TAG_GRUPOS={"Marca y ciudad":["#alezzamdp","#marDelPlata","#mdp"],"Servicio":["#detailing","#detailingmdp","#estéticavehicular","#pulidodeautos","#correccióndepintura"],"Autos":["#autos","#ventadeautos","#eventosdeautos"],"Personal":["#emprendedor"]};
 const TAGS_POR={
   servicio:["#alezzamdp","#marDelPlata","#detailing","#estéticavehicular"],
@@ -469,7 +471,7 @@ function zonas(F){
 function guiasHTML(F,s){
   const z=zonas(F), c="background:repeating-linear-gradient(135deg,rgb(255 46 147/.28) 0 8px,rgb(255 46 147/.12) 8px 16px);border:0 dashed #ff2e93;position:absolute;pointer-events:none;color:#fff;font:600 11px/1.2 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.04em;overflow:hidden;";
   if(z.tipo==="v") return `<div style="${c}left:0;right:0;top:0;height:${z.a*s}px;border-bottom-width:2px;padding:6px 8px">${z.txtA}</div><div style="${c}left:0;right:0;bottom:0;height:${z.b*s}px;border-top-width:2px;padding:6px 8px">${z.txtB}</div>`;
-  if(!z.l) return "";
+  if(!z.l) return `<div style="${c}left:6px;top:6px;background:#0a0a0a;padding:4px 8px;border-radius:4px;border:0">Sin recorte en el perfil</div>`;
   return `<div style="${c}top:0;bottom:0;left:0;width:${z.l*s}px;border-right-width:2px"></div><div style="${c}top:0;bottom:0;right:0;width:${z.l*s}px;border-left-width:2px"></div><div style="${c}left:${z.l*s+6}px;top:6px;background:#0a0a0a;padding:4px 8px;border-radius:4px">${z.txt}</div>`;
 }
 /* Revisa que nada se salga de los márgenes ni invada las zonas tapadas. Devuelve los problemas encontrados. */
@@ -516,7 +518,7 @@ function controles(){
       if(d[k]){const q=document.createElement("button");q.textContent="Quitar foto";q.className="seg";q.style.cssText="margin-top:6px;padding:6px 10px;border-radius:8px;border:1px solid var(--ui-line);background:none;color:var(--ui-fg);cursor:pointer";q.onclick=()=>{d[k]="";controles();dibujar()};c.appendChild(q)}
     } else {const e=document.createElement(tipo==="area"?"textarea":"input");if(tipo!=="area")e.type="text";e.value=d[k];e.oninput=()=>{d[k]=e.value;dibujar()};c.appendChild(e)}
   });
-  c.insertAdjacentHTML("beforeend",`<label class="f">Texto para el post (caption)</label><textarea id="pCap" style="min-height:120px"></textarea><label class="f">Hashtags (3 a 5)</label><div class="chips" id="pTags"></div><button class="azar" id="pCopy" type="button">Copiar texto con hashtags</button>`);
+  c.insertAdjacentHTML("beforeend",`<label class="f">Texto para el post (caption)</label><textarea id="pCap" style="min-height:120px"></textarea><label class="f">Hashtags (máximo 5)</label><div class="chips" id="pTags"></div><button class="azar" id="pCopy" type="button">Copiar texto con hashtags</button>`);
   if(estado.tagsKey!==estado.plantilla){ estado.tags=[...TAGS_POR[estado.plantilla]]; estado.tagsKey=estado.plantilla; estado.capEditado=false; }
   chipsTags("pTags",estado.tags,()=>{});
   const cap=document.getElementById("pCap"); cap.value=estado.capEditado?estado.cap:captionPieza(); estado.cap=cap.value;
@@ -566,7 +568,7 @@ if(document.fonts)document.fonts.ready.then(dibujar);
 </script>
 <script>
 /* ===================== CARRUSELES ===================== */
-const car={tipo:"embudo",formato:"post",tema:"oscuro",i:0,slides:[],caption:"",capEditado:false};
+const car={tipo:"embudo",formato:"vertical",tema:"oscuro",i:0,slides:[],caption:"",capEditado:false};
 const S=(lay,et,o={})=>({lay,et,kicker:"",titulo:"",texto:"",big:"",foto:"",fondo:"",l1:"",p1:"",l2:"",p2:"",cta:"",...o});
 const LAY={portada:"Portada",texto:"Texto",big:"Dato grande",foto:"Con foto",cierre:"Cierre con CTA"};
 const CAMPOS={portada:["kicker","titulo","texto","foto"],texto:["kicker","titulo","texto","fondo"],big:["kicker","big","texto","fondo"],foto:["kicker","titulo","texto","foto"],cierre:["kicker","titulo","l1","p1","l2","p2","cta","fondo"]};
@@ -756,7 +758,7 @@ function editorCar(){
   <div class="seg" id="cTipo">${sg([["embudo","Embudo de venta","Para vender"],["historia","Historia","Con narrativa"]],car.tipo)}</div>
   <section class="ideas" style="margin-top:12px"><h3>Ideas de carrusel</h3><p>${car.tipo==="embudo"?"Pensados como embudo: atención, interés, deseo y acción.":"Pensados como historia: gancho, conflicto, giro y cierre suave."}</p><div class="lista" id="cLista"></div></section>
   <label class="f">Formato</label>
-  <div class="seg" id="cFmt">${sg([["post","Post","1080×1350"],["cuadrado","Cuadrado","1080×1080"]],car.formato)}</div>
+  <div class="seg" id="cFmt">${sg([["vertical","Post 3:4","1080×1440"],["post","Post 4:5","1080×1350"],["cuadrado","Cuadrado","1080×1080"]],car.formato)}</div>
   <label class="f">Fondo</label>
   <div class="seg" id="cTema">${sg([["oscuro","Oscuro"],["claro","Claro"]],car.tema)}</div>
   <label class="f">Diapositivas</label>
@@ -765,7 +767,7 @@ function editorCar(){
   <div id="cEdit"></div>
   <label class="f">Texto para el post (caption)</label>
   <textarea id="cCap" style="min-height:140px"></textarea>
-  <label class="f">Hashtags (3 a 5)</label>
+  <label class="f">Hashtags (máximo 5)</label>
   <div class="chips" id="cTags"></div>
   <button class="azar" id="cCopy" type="button">Copiar texto con hashtags</button>
   <button class="go" id="cZip" type="button">${esMovil()?"Guardar todas en Fotos":"Descargar todas (ZIP)"}</button>
