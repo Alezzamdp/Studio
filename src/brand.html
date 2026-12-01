@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ALEZZA Estudio">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>ALEZZA · Estudio de marca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Geist:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{
+  --negro:#0a0a0a; --blanco:#ffffff; --hueso:#f5f5f5; --rosa:#ff2e93; --rosa-txt:#d4006c;
+  --gris:#a3a3a3; --linea:#2e2e2e; --suave:#141414;
+  --ui-bg:#0a0a0a; --ui-fg:#f5f5f5; --ui-mute:#a3a3a3; --ui-line:#2e2e2e; --ui-card:#141414;
+}
+@media (prefers-color-scheme: light){
+  :root{ --ui-bg:#f5f5f5; --ui-fg:#0a0a0a; --ui-mute:#404040; --ui-line:#e0e0e0; --ui-card:#ffffff; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--ui-bg);color:var(--ui-fg);font-family:"DM Sans",system-ui,sans-serif;font-size:15px}
+.app{display:grid;grid-template-columns:340px minmax(0,1fr);height:100vh}
+@media (max-width:820px){.app{grid-template-columns:1fr;height:auto}}
+.panel{border-right:1px solid var(--ui-line);padding:20px;overflow:auto;background:var(--ui-card)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.brand b{font-family:Geist,sans-serif;font-weight:600;letter-spacing:-.03em;font-size:20px}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--rosa);display:inline-block}
+.sub{color:var(--ui-mute);font-size:13px;margin:0 0 16px}
+.tabs{display:flex;gap:4px;padding:3px;border-radius:10px;background:color-mix(in srgb,var(--ui-fg) 8%,transparent);margin-bottom:16px}
+.tabs button{flex:1;border:0;background:none;color:var(--ui-fg);padding:8px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ui-bg);box-shadow:0 1px 3px rgb(0 0 0/.2)}
+label.f{display:block;margin:12px 0 4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ui-mute)}
+select,input[type=text],textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--ui-line);background:var(--ui-bg);color:var(--ui-fg);font:inherit;font-size:16px}
+textarea{min-height:72px;resize:vertical}
+input[type=file]{width:100%;font-size:13px;color:var(--ui-mute)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:84px;padding:10px 8px;border-radius:10px;border:1px solid var(--ui-line);background:var(--ui-bg);color:var(--ui-fg);font:inherit;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--rosa);box-shadow:inset 0 0 0 1px var(--rosa)}
+.seg small{display:block;font-weight:400;color:var(--ui-mute);font-size:11px}
+.go{margin-top:18px;width:100%;min-height:48px;border:0;border-radius:999px;background:var(--rosa);color:#0a0a0a;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.go:disabled{opacity:.6}
+.stage{display:flex;align-items:center;justify-content:center;overflow:auto;padding:20px;background:
+  radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--ui-fg) 14%,transparent) 1px,transparent 0) 0 0/22px 22px}
+.frame{position:relative;box-shadow:0 20px 60px rgb(0 0 0/.35);border-radius:6px;overflow:hidden}
+.hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--ui-mute)}
+.guide{display:none;grid-column:1/-1;padding:28px;overflow:auto}
+.guide h2{font-family:Geist,sans-serif;letter-spacing:-.03em;margin:28px 0 10px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sw div{border-radius:14px;padding:16px;min-height:110px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--ui-line);font-size:13px}
+.sw b{font-size:15px}
+.rules{columns:2 320px;gap:32px}.rules li{margin-bottom:8px;break-inside:avoid}
+.do li::marker{color:var(--rosa)}
+body.modo-guia .app{grid-template-columns:340px minmax(0,1fr)}
+body.modo-guia .stage{display:none}
+body.modo-guia .guide{display:block}
+
+.ideas{margin:0 0 6px;padding:12px;border:1px solid var(--ui-line);border-radius:14px;background:var(--ui-bg)}
+.ideas h3{margin:0 0 2px;font-family:Geist,sans-serif;font-size:16px;letter-spacing:-.02em}
+.ideas p{margin:0 0 10px;color:var(--ui-mute);font-size:12.5px;line-height:1.4}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chips button{padding:6px 12px;border-radius:999px;border:1px solid var(--ui-line);background:none;color:var(--ui-fg);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--rosa);border-color:var(--rosa);color:#0a0a0a}
+.lista{display:grid;gap:4px;max-height:210px;overflow:auto;padding-right:2px}
+.lista button{text-align:left;padding:9px 10px;border-radius:10px;border:1px solid var(--ui-line);background:var(--ui-card);color:var(--ui-fg);font:inherit;font-size:13.5px;line-height:1.3;cursor:pointer}
+.lista button:hover,.lista button:focus-visible{border-color:var(--rosa);outline:none}
+.lista button small{display:block;color:var(--ui-mute);font-size:11.5px;margin-top:2px}
+.azar{margin-top:8px;width:100%;padding:9px;border-radius:10px;border:1px dashed var(--ui-mute);background:none;color:var(--ui-fg);font:inherit;font-weight:600;cursor:pointer}
+
+[hidden]{display:none!important}
+.stage.ver-ideas{align-items:flex-start;justify-content:stretch}
+.iview{width:100%;align-self:stretch;overflow:auto;padding:4px 4px 40px}
+.iview h2{font-family:Geist,sans-serif;letter-spacing:-.03em;margin:0 0 4px}
+.iview .sub{margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{background:var(--ui-card);border:1px solid var(--ui-line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-family:Geist,sans-serif;font-size:18px;letter-spacing:-.02em;line-height:1.2}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.03em;border:1px solid var(--ui-line);color:var(--ui-mute)}
+.badge.r{background:var(--rosa);border-color:var(--rosa);color:#0a0a0a}
+.card .k{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--rosa);margin-top:4px}
+.card p,.card li{margin:0;font-size:14px;line-height:1.4}
+.card ol{margin:0;padding-left:20px;display:grid;gap:4px}
+.card .btns{display:flex;gap:8px;margin-top:auto;padding-top:8px;flex-wrap:wrap}
+.card .btns button{padding:8px 14px;border-radius:999px;border:1px solid var(--ui-line);background:none;color:var(--ui-fg);font:inherit;font-weight:600;font-size:13px;cursor:pointer}
+.card .btns button.p{background:var(--rosa);border-color:var(--rosa);color:#0a0a0a}
+.stage{position:relative}
+.navcar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:var(--ui-card);border:1px solid var(--ui-line);padding:6px 10px;border-radius:999px;z-index:5;font-weight:600}
+.navcar button{border:0;background:none;color:var(--ui-fg);font-size:18px;cursor:pointer;padding:4px 10px;border-radius:8px}
+.navcar button:hover{background:color-mix(in srgb,var(--ui-fg) 10%,transparent)}
+.slist{display:grid;gap:4px}
+.sitem{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--ui-line);background:var(--ui-bg);cursor:pointer;font-size:13.5px}
+.sitem.on{border-color:var(--rosa);box-shadow:inset 0 0 0 1px var(--rosa)}
+.sitem b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--rosa);color:#0a0a0a;font-size:12px;flex:none}
+.sitem span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sitem .acts{flex:none;display:flex;gap:2px}
+.sitem .acts button{border:0;background:none;color:var(--ui-mute);cursor:pointer;padding:2px 6px;border-radius:6px;font-size:14px}
+.sitem .acts button:hover{color:var(--ui-fg);background:color-mix(in srgb,var(--ui-fg) 10%,transparent)}
+.hintbox{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--rosa) 12%,transparent);font-size:13px;line-height:1.4}
+/* Carrusel: diapositivas */
+.art .topbar{display:flex;justify-content:space-between;align-items:center}
+.art .mut{color:var(--mute)}
+.art .t.xl{font-size:calc(var(--f-t)*1.2)}
+.art .t.md{font-size:calc(var(--f-t)*.8)}
+.art .body{display:grid;gap:18px}
+.art .body p{font-size:calc(var(--f-lead)*1.12);line-height:1.38;color:var(--mute)}
+.art .body.fg p,.art .body.fg .li{color:var(--fg)}
+.art .li{display:flex;gap:22px;align-items:flex-start;font-size:calc(var(--f-lead)*1.12);line-height:1.3;color:var(--fg)}
+.art .li i{flex:none;width:20px;height:20px;margin-top:.45em;border-radius:5px;background:#ff2e93}
+.art .bottomrow{display:flex;justify-content:space-between;align-items:center}
+.art .dots{display:flex;gap:10px}
+.art .dots i{width:44px;height:6px;border-radius:3px;background:var(--line)}
+.art .dots i.on{background:#ff2e93}
+.art .next{display:grid;place-items:center;width:88px;height:88px;border-radius:50%;background:#ff2e93;color:#0a0a0a;font-size:46px;font-weight:700}
+
+/* ====== PIEZAS (se exportan a PNG; tamaños en px reales) ====== */
+.art{--bg:#0a0a0a;--fg:#f5f5f5;--mute:#c4c4c4;--line:#2e2e2e;--acc:#ff2e93;--chip-fg:#0a0a0a;--soft:#141414;
+  position:relative;overflow:hidden;background:var(--bg);color:var(--fg);font-family:"DM Sans",system-ui,sans-serif;
+  display:flex;flex-direction:column;transform-origin:top left}
+.art.claro{--bg:#ffffff;--fg:#0a0a0a;--mute:#262626;--line:#e6e6e6;--acc:#d4006c;--soft:#f5f5f5}
+.art *{margin:0}
+.art .in{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;gap:var(--gap);padding:var(--pt) var(--px) var(--pb)}
+.art .bgimg{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0}
+.art .bgimg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(10 10 10/.55),rgb(10 10 10/.88))}
+.art.claro .bgimg::after{background:linear-gradient(180deg,rgb(255 255 255/.55),rgb(255 255 255/.92))}
+.art .chip{align-self:flex-start;padding:10px 26px;border-radius:999px;background:#ff2e93;color:#0a0a0a;font-weight:700;font-size:var(--f-chip);letter-spacing:.02em}
+.art .mono{font-family:"IBM Plex Mono",monospace;font-weight:500;letter-spacing:.06em;text-transform:uppercase;font-size:var(--f-mono);color:var(--acc)}
+.art h1,.art h2{font-family:Geist,"DM Sans",sans-serif;font-weight:600;letter-spacing:-.035em;line-height:1.02}
+.art .t{font-size:var(--f-t)}
+.art .lead{font-size:var(--f-lead);line-height:1.3;color:var(--mute)}
+.art .foto{flex:1;min-height:0;border-radius:32px;background:var(--soft) center/cover no-repeat;position:relative;overflow:hidden;border:2px solid var(--line)}
+.art .foto.vacia::before{content:"Subí una foto";position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:30px;opacity:.7}
+.art .foto .tag{position:absolute;left:20px;top:20px;padding:8px 18px;border-radius:999px;background:#ff2e93;color:#0a0a0a;font-weight:700;font-size:28px}
+.art .precios{display:grid;gap:14px}
+.art .precio{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--line);padding-top:16px}
+.art .precio span{font-size:var(--f-lead);color:var(--mute)}
+.art .precio b{font-family:Geist,sans-serif;font-weight:600;font-size:var(--f-precio);letter-spacing:-.03em}
+.art .cta{align-self:flex-start;display:inline-flex;align-items:center;min-height:92px;padding:0 44px;border-radius:999px;background:#ff2e93;color:#0a0a0a;font-weight:700;font-size:var(--f-cta)}
+.art .foot{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.art .foot img{height:var(--logo);width:auto}
+.art:not(.claro) .foot img{filter:invert(1)}
+.art .foot span{font-family:"IBM Plex Mono",monospace;font-size:var(--f-foot);color:var(--mute);letter-spacing:.04em}
+.art .big{font-size:var(--f-big);color:var(--acc);font-family:Geist,sans-serif;font-weight:600;letter-spacing:-.045em;line-height:.95}
+.art .quote{font-family:Geist,sans-serif;font-weight:500;letter-spacing:-.035em;line-height:1.08;font-size:var(--f-quote)}
+.art .quote em{font-style:normal;color:var(--acc)}
+.art .persona{display:flex;align-items:center;gap:24px}
+.art .persona .av{width:120px;height:120px;border-radius:50%;background:var(--soft) center/cover;border:3px solid #ff2e93}
+.art .persona b{font-size:36px}.art .persona small{display:block;font-size:26px;color:var(--mute)}
+.art .grow{flex:1}
+.art .pair{flex:1;min-height:0;display:flex;gap:20px}
+.art .pair .foto{flex:1}
+.art.story .pair{flex-direction:column}
+/* Atmósfera: reflejo rosa como luz sobre la pintura, grano fino y marcas de registro en las esquinas */
+.art::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(112deg,transparent 36%,rgb(255 46 147/.15) 50%,transparent 64%),
+             radial-gradient(70% 38% at 100% 100%,rgb(255 46 147/.20),transparent 70%)}
+.art.claro::before{background:linear-gradient(112deg,transparent 36%,rgb(255 46 147/.10) 50%,transparent 64%),
+             radial-gradient(70% 38% at 100% 100%,rgb(255 46 147/.12),transparent 70%)}
+.art::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.09;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.art.claro::after{opacity:.07;filter:invert(1)}
+.art .in::before{content:"";position:absolute;pointer-events:none;
+  inset:calc(var(--pt) - 40px) calc(var(--px) - 40px) calc(var(--pb) - 40px) calc(var(--px) - 40px);
+  --m:#ff2e93;
+  background:
+   linear-gradient(var(--m),var(--m)) 0 0/44px 3px no-repeat, linear-gradient(var(--m),var(--m)) 0 0/3px 44px no-repeat,
+   linear-gradient(var(--m),var(--m)) 100% 0/44px 3px no-repeat, linear-gradient(var(--m),var(--m)) 100% 0/3px 44px no-repeat,
+   linear-gradient(var(--m),var(--m)) 0 100%/44px 3px no-repeat, linear-gradient(var(--m),var(--m)) 0 100%/3px 44px no-repeat,
+   linear-gradient(var(--m),var(--m)) 100% 100%/44px 3px no-repeat, linear-gradient(var(--m),var(--m)) 100% 100%/3px 44px no-repeat;
+  opacity:.9}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="panel">
+    <div class="brand"><i></i><b>ALEZZA · Estudio</b></div>
+    <p class="sub">Piezas con la marca de la web: negro, blanco y rosa.</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabCrear" aria-selected="true">Crear pieza</button>
+      <button role="tab" id="tabGuia" aria-selected="false">Guía de marca</button>
+    </div>
+    <div id="controles">
+      <div class="seg" id="segModo" style="margin-bottom:12px">
+        <button type="button" data-m="pieza" aria-pressed="true">Pieza única<small>Post, historia</small></button>
+        <button type="button" data-m="car" aria-pressed="false">Carrusel<small>Varias diapositivas</small></button>
+        <button type="button" data-m="ideas" aria-pressed="false">Ideas<small>Contenido y reels</small></button>
+      </div>
+      <div id="modoPieza">
+      <section class="ideas" aria-label="Ideas para rellenar">
+        <h3>Ideas para rellenar</h3>
+        <p>Borradores en tu voz, sacados de tu recorrido. Tocá uno y editalo antes de publicar.</p>
+        <div class="chips" id="chipsIdeas"></div>
+        <div class="lista" id="listaIdeas"></div>
+        <button class="azar" id="btnAzar" type="button">Sorprendeme con una idea</button>
+      </section>
+      <label class="f">Formato</label>
+      <div class="seg" id="segFormato"></div>
+      <label class="f">Plantilla</label>
+      <select id="selPlantilla"></select>
+      <label class="f">Fondo</label>
+      <div class="seg" id="segTema"></div>
+      <div id="campos"></div>
+      <button class="go" id="btnPng">Descargar PNG</button>
+      </div>
+      <div id="modoCar" hidden></div>
+      <div id="modoIdeas" hidden>
+        <section class="ideas"><h3>Generador de ideas</h3>
+          <p>Salen de tu recorrido y de lo que ya publicaste en la web. Son borradores: ajustalos a tu realidad antes de grabar o publicar.</p></section>
+        <label class="f">Tema</label>
+        <div class="chips" id="iPil"></div>
+        <button class="go" id="iCont" type="button">Generar ideas para el contenido</button>
+        <button class="go" id="iReel" type="button" style="background:var(--ui-fg);color:var(--ui-bg)">Generar ideas de reels</button>
+        <p class="sub" id="iEstado" style="margin-top:12px"></p>
+      </div>
+    </div>
+  </aside>
+  <main class="stage" id="stage">
+    <div class="iview" id="ideasView" hidden></div>
+    <div class="frame" id="frame"><div id="art"></div></div>
+    <div class="navcar" id="navCar" hidden><button id="nPrev" aria-label="Anterior">◀</button><span id="nPos">1 / 1</span><button id="nNext" aria-label="Siguiente">▶</button></div>
+  </main>
+  <section class="guide" id="guia">
+    <h2 style="margin-top:0">Guía de marca</h2>
+    <p class="sub">Todo sale de la web alezza.com.ar. Si algo cambia allá, se cambia acá.</p>
+
+    <h2>Colores</h2>
+    <div class="sw">
+      <div style="background:#0a0a0a;color:#f5f5f5"><b>Negro</b>#0a0a0a · fondo base</div>
+      <div style="background:#ffffff;color:#0a0a0a"><b>Blanco</b>#ffffff · fondo claro</div>
+      <div style="background:#f5f5f5;color:#0a0a0a"><b>Hueso</b>#f5f5f5 · texto sobre negro</div>
+      <div style="background:#ff2e93;color:#0a0a0a;border-color:#ff2e93"><b>Rosa ALEZZA</b>#ff2e93 · acento, botones, chips</div>
+      <div style="background:#d4006c;color:#fff;border-color:#d4006c"><b>Rosa texto</b>#d4006c · rosa sobre fondo claro</div>
+      <div style="background:#a3a3a3;color:#0a0a0a"><b>Gris</b>#a3a3a3 · texto secundario</div>
+    </div>
+    <ul class="rules do" style="margin-top:14px">
+      <li>El rosa es el acento: un botón, un chip, un número. Nunca el fondo entero.</li>
+      <li>Sobre rosa, el texto siempre va en negro #0a0a0a.</li>
+      <li>Sobre fondo claro, el rosa para texto es #d4006c (el #ff2e93 no se lee).</li>
+    </ul>
+
+    <h2>Tipografía</h2>
+    <p style="font-family:Geist,sans-serif;font-weight:600;font-size:44px;letter-spacing:-.035em;margin:0">Geist 600: títulos</p>
+    <p style="font-size:20px;margin:6px 0">DM Sans 400 / 700: textos y botones</p>
+    <p style="font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--rosa);margin:6px 0">IBM Plex Mono: etiquetas y datos</p>
+
+    <h2>Cómo hablamos</h2>
+    <ul class="rules do">
+      <li>Español rioplatense, directo y cercano. Hablás vos, en primera persona.</li>
+      <li>Siempre nombrar el servicio y "Mar del Plata": es lo que lee Google.</li>
+      <li>Precios solo si están en la web (precios.ts). Misma cifra, mismo formato: $250.000.</li>
+      <li>Fotos reales de trabajos propios. Patentes siempre difuminadas.</li>
+      <li>Dejar el logo y @alezzamdp abajo en cada pieza.</li>
+    </ul>
+
+    <h2>Lo que no hacemos</h2>
+    <ul class="rules">
+      <li>Prometer porcentajes de valor ("sube 10 a 15 %") sin un respaldo real.</li>
+      <li>Premios o sorteos a cambio de reseñas, ni pedir "cinco estrellas".</li>
+      <li>Fotos de otros talleres o autos ajenos sin permiso.</li>
+      <li>Meter más de un mensaje por pieza: un título, un dato, una acción.</li>
+    </ul>
+
+    <h2>Carruseles</h2>
+    <ul class="rules do">
+      <li><b>Embudo de venta:</b> Atención (gancho) → Problema → Interés → Deseo (la solución) → Confianza (qué incluye) → Prueba (foto real) → Acción (precio y un solo pedido).</li>
+      <li><b>Historia con narrativa:</b> Gancho → Contexto → Conflicto → Duda → Giro → Aprendizaje → Cierre suave (invitar a conversar o seguir).</li>
+      <li>Entre 6 y 8 diapositivas. Una idea por diapositiva y no más de unas 25 palabras.</li>
+      <li>La primera frena el scroll, la última pide una sola cosa. Nunca dos pedidos distintos.</li>
+      <li>Una historia no vende a la fuerza: el cierre invita, no presiona.</li>
+    </ul>
+
+    <h2>Formatos</h2>
+    <ul class="rules">
+      <li><b>Historia / reel</b> 1080 × 1920. Dejar libres ~220 px arriba y ~300 px abajo (la interfaz de Instagram los tapa).</li>
+      <li><b>Post vertical</b> 1080 × 1350. Es el que más lugar ocupa en el feed.</li>
+      <li><b>Cuadrado</b> 1080 × 1080. Para portadas y destacados.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+const LOGO = "__LOGO__";
+const FORMATOS = {
+  historia:{n:"Historia",s:"1080×1920",w:1080,h:1920,css:"story",pt:230,pb:310,px:80,gap:44,t:128,lead:40,chip:34,mono:30,precio:76,cta:42,foot:28,logo:64,big:260,quote:104},
+  post:{n:"Post",s:"1080×1350",w:1080,h:1350,css:"post",pt:80,pb:80,px:80,gap:36,t:112,lead:36,chip:32,mono:28,precio:68,cta:40,foot:26,logo:58,big:230,quote:96},
+  cuadrado:{n:"Cuadrado",s:"1080×1080",w:1080,h:1080,css:"sq",pt:72,pb:72,px:72,gap:28,t:96,lead:32,chip:30,mono:26,precio:60,cta:38,foot:24,logo:52,big:190,quote:84}
+};
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/\n/g,"<br>");
+const foto = (src,extra="") => `<div class="foto ${src?"":"vacia"}" style="${src?`background-image:url('${src}')`:""}">${extra}</div>`;
+const foot = () => `<div class="foot"><img src="${LOGO}" alt="ALEZZA"><span>@alezzamdp · Mar del Plata</span></div>`;
+
+const PLANTILLAS = {
+  servicio:{n:"Servicio y precio",
+    campos:[["kicker","Etiqueta","text","EL MÁS PEDIDO"],["titulo","Título","area","Pack full"],["texto","Bajada","area","Detailing completo en Mar del Plata"],
+      ["l1","Precio 1 · nombre","text","Auto"],["p1","Precio 1 · valor","text","$250.000"],["l2","Precio 2 · nombre","text","Camioneta"],["p2","Precio 2 · valor","text","$300.000"],
+      ["cta","Botón","text","Pedí tu turno por WhatsApp"],["foto","Foto","foto",""]],
+    render:d=>`${foto(d.foto)}<span class="chip">${esc(d.kicker)}</span><h1 class="t">${esc(d.titulo)}</h1><p class="lead">${esc(d.texto)}</p>
+      <div class="precios"><div class="precio"><span>${esc(d.l1)}</span><b>${esc(d.p1)}</b></div><div class="precio"><span>${esc(d.l2)}</span><b>${esc(d.p2)}</b></div></div>
+      <span class="cta">${esc(d.cta)}</span>${foot()}`},
+  antes:{n:"Antes y después",
+    campos:[["titulo","Título","area","Corrección de rayas en 2 pasos"],["texto","Bajada","text","Mar del Plata"],["cta","Botón","text","Turnos por WhatsApp"],["fa","Foto ANTES","foto",""],["fb","Foto DESPUÉS","foto",""]],
+    render:(d,f)=>`<span class="mono">Antes y después</span><h1 class="t">${esc(d.titulo)}</h1>
+      <div class="pair">${foto(d.fa,'<span class="tag">ANTES</span>')}${foto(d.fb,'<span class="tag">DESPUÉS</span>')}</div>
+      <p class="lead">${esc(d.texto)}</p><span class="cta">${esc(d.cta)}</span>${foot()}`},
+  tip:{n:"Consejo de Bruno",
+    campos:[["kicker","Etiqueta","text","TIP DE BRUNO"],["titulo","Pregunta","area","¿Cada cuánto conviene repetir el interior?"],["big","Respuesta grande","text","Cada 6 meses"],["texto","Detalle","area","Así se mantiene el auto cuidado con el paso del tiempo."]],
+    render:d=>`<span class="mono">${esc(d.kicker)}</span><h2 class="t">${esc(d.titulo)}</h2><div class="grow"></div>
+      <div class="big">${esc(d.big)}</div><p class="lead">${esc(d.texto)}</p><div class="grow"></div>${foot()}`},
+  frase:{n:"Frase personal",
+    campos:[["texto","Frase (usá *asteriscos* para resaltar en rosa)","area","Escribí acá lo que quieras decir, con tu voz."],["nombre","Firma","text","Bruno"],["rol","Detalle de la firma","text","ALEZZA · Mar del Plata"],["foto","Tu foto (opcional)","foto",""]],
+    render:d=>{const q=esc(d.texto).replace(/\*(.+?)\*/g,"<em>$1</em>");return `<span class="mono">ALEZZA</span><div class="grow"></div><p class="quote">“${q}”</p><div class="grow"></div>
+      <div class="persona">${d.foto?`<div class="av" style="background-image:url('${d.foto}')"></div>`:""}<div><b>${esc(d.nombre)}</b><small>${esc(d.rol)}</small></div></div>${foot()}`}},
+  evento:{n:"Evento o anuncio",
+    campos:[["kicker","Etiqueta","text","EVENTO"],["titulo","Título","area","Nombre del evento"],["fecha","Fecha y hora","text","Sábado 00/00 · 00 hs"],["lugar","Lugar","text","Lugar, Mar del Plata"],["texto","Bajada","area","Contá en una línea de qué se trata."],["foto","Foto de fondo","foto",""]],
+    render:(d,f,bg)=>`<span class="chip">${esc(d.kicker)}</span><div class="grow"></div><h1 class="t">${esc(d.titulo)}</h1>
+      <div class="precios"><div class="precio"><span>Cuándo</span><b style="font-size:calc(var(--f-precio)*.8)">${esc(d.fecha)}</b></div><div class="precio"><span>Dónde</span><b style="font-size:calc(var(--f-precio)*.8)">${esc(d.lugar)}</b></div></div>
+      <p class="lead">${esc(d.texto)}</p>${foot()}`}
+};
+
+/* Banco de ideas: borradores con hechos que contó Bruno (su recorrido) y datos ya publicados en la web.
+   Nada de cifras ni promesas inventadas. Usá *asteriscos* en las frases para resaltar en rosa. */
+const CATS = ["Mi recorrido","Lo que aprendí","Consejos del taller","Para conversar"];
+const IDEAS = [
+  // --- Mi recorrido (frases)
+  {c:0,t:"Recorrer agencias sin que me conozcan",p:"frase",f:"historia",d:{texto:"Recorrí agencias presentándome sin que nadie me conozca. Muchas veces me dijeron que no. *Volví igual.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:0,t:"Mi primer auto para vender",p:"frase",f:"historia",d:{texto:"Mi primer auto para vender lo choqué. Fue un golpe duro. *Y acá sigo aprendiendo.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:0,t:"Por qué creé ALEZZA",p:"frase",f:"post",d:{texto:"Creé ALEZZA para hacer las cosas bien. *No es solo lavar autos:* es preparar el auto para que se vea y se conserve mejor.",nombre:"Bruno",rol:"Fundador de ALEZZA"}},
+  {c:0,t:"Todavía estoy buscando mi lugar",p:"frase",f:"historia",d:{texto:"Todavía no llegué a donde quiero. *Pero sigo construyendo mi lugar* en un rubro que me gusta.",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:0,t:"Dudé, pero no me quedé quieto",p:"frase",f:"post",d:{texto:"Hubo días en que dudé de todo. Cuando algo no funcionaba, *buscaba otra manera de seguir.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:0,t:"Ofrecí servicios cientos de veces",p:"frase",f:"cuadrado",d:{texto:"Ofrecí mis servicios muchas veces sin conseguir clientes. *Cada no me enseñó algo.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:0,t:"Me sentí fuera de lugar",p:"frase",f:"post",d:{texto:"Me sentí fuera de lugar entre gente con su negocio ya armado. *Aun así volví.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:0,t:"Gustar el rubro y vivir de él",p:"frase",f:"historia",d:{texto:"Una cosa es que te guste un rubro y otra vivir de él. *Todavía estoy aprendiendo la diferencia.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:0,t:"Insistir no es acertar",p:"frase",f:"cuadrado",d:{texto:"Insistir no es lo mismo que acertar. *Hubo errores y los cuento tal como fueron.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:0,t:"Cada error pesa más al empezar",p:"frase",f:"post",d:{texto:"Cuando empezás, cada error pesa más. *Por eso hoy pienso mejor cada decisión.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:0,t:"No sé cómo termina esto",p:"frase",f:"historia",d:{texto:"No sé cómo termina mi camino en este rubro. *Sé que cada vez que dudé, busqué otra manera de seguir.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:1,t:"Ganas, herramientas y capacidad",p:"frase",f:"post",d:{texto:"Tener herramientas, ganas y capacidad no alcanza. *Hay que saber llegar al cliente.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:1,t:"El mercado no se adapta a vos",p:"tip",f:"post",d:{kicker:"LO QUE APRENDÍ",titulo:"¿El mercado se adapta a lo que necesitás vender?",big:"No se adapta",texto:"Hay que entender qué necesita el otro y por qué te elegiría a vos."}},
+  {c:1,t:"Si el cliente no ve el valor",p:"tip",f:"cuadrado",d:{kicker:"LO QUE APRENDÍ",titulo:"¿Y si el cliente no ve el valor de lo que ofrezco?",big:"Entendé por qué",texto:"Puede ser que la propuesta no sea clara, el precio no tenga sentido o falte confianza."}},
+  // --- Lo que aprendí (tips)
+  {c:1,t:"Tener ganas no alcanza",p:"tip",f:"historia",d:{kicker:"LO QUE APRENDÍ",titulo:"¿Alcanza con tener ganas y buenas herramientas?",big:"No alcanza",texto:"Hay que saber llegar al cliente, generar confianza y cerrar."}},
+  {c:1,t:"Una idea no es un negocio",p:"tip",f:"post",d:{kicker:"LO QUE APRENDÍ",titulo:"¿Tener una idea es tener un negocio?",big:"No siempre",texto:"Podés imaginar un servicio y no conseguir un solo cliente. Hay que probarlo."}},
+  {c:1,t:"Cuando un cliente no contrata",p:"tip",f:"historia",d:{kicker:"LO QUE APRENDÍ",titulo:"¿Qué mirar cuando un cliente no contrata?",big:"Tu propuesta",texto:"A veces no es el cliente: la propuesta no es clara, el precio no tiene sentido o falta confianza."}},
+  {c:1,t:"Cuando te dicen que no",p:"tip",f:"post",d:{kicker:"LO QUE APRENDÍ",titulo:"¿Qué hago cuando me dicen que no?",big:"Otro enfoque",texto:"Modificar la propuesta, buscar otro cliente u otra oportunidad. Pero sin repetir lo mismo."}},
+  {c:1,t:"Cómo entrar a una agencia",p:"tip",f:"cuadrado",d:{kicker:"LO QUE APRENDÍ",titulo:"¿Qué abre la puerta de una agencia?",big:"Confianza",texto:"No alcanza con una buena idea. Hay que demostrar con trabajo."}},
+  // --- Consejos del taller (datos de la web y de lo que contó el dueño)
+  {c:2,t:"Cada cuánto repetir el interior",p:"tip",f:"historia",d:{kicker:"TIP DE BRUNO",titulo:"¿Cada cuánto conviene repetir el interior?",big:"Cada 6 meses",texto:"Así el auto se mantiene cuidado con el paso del tiempo."}},
+  {c:2,t:"Después de corregir la pintura",p:"tip",f:"post",d:{kicker:"TIP DE BRUNO",titulo:"¿Qué se hace después de corregir la pintura?",big:"Sellarla",texto:"Con sellador acrílico o cerámico, según lo que necesite el auto, para proteger el trabajo."}},
+  {c:2,t:"Cuánto tarda una preparación integral",p:"tip",f:"cuadrado",d:{kicker:"DETRÁS DEL TALLER",titulo:"¿Cuánto tarda una preparación integral?",big:"Hasta 2 días",texto:"Depende de lo que haya que hacer en cada auto."}},
+  {c:2,t:"Garantía sobre los detalles",p:"tip",f:"post",d:{kicker:"TIP DE BRUNO",titulo:"¿Tiene garantía el trabajo?",big:"Sobre los detalles",texto:"Si se nos pasa algo, lo resolvemos. Mi estándar busca que no ocurra."}},
+  {c:2,t:"Te explico hasta dónde corregimos",p:"frase",f:"historia",d:{texto:"Antes de empezar te explico hasta dónde vamos a corregir la parte estética. *Sin sorpresas.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:2,t:"Pack full con precios",p:"servicio",f:"historia",d:{kicker:"EL MÁS COMPLETO",titulo:"Pack full",texto:"Detailing completo en Mar del Plata",l1:"Auto",p1:"$250.000",l2:"Camioneta",p2:"$300.000",cta:"Pedí tu turno por WhatsApp"}},
+  {c:2,t:"Corrección de rayas, antes y después",p:"antes",f:"post",d:{titulo:"Corrección de rayas en 2 pasos",texto:"Mar del Plata",cta:"Turnos por WhatsApp"}},
+  // --- Para conversar (cercano, sin promesas)
+  {c:3,t:"Me gustan los autos, el detail y los eventos",p:"frase",f:"cuadrado",d:{texto:"Me gustan los autos, el detail y los eventos. *Desde acá te cuento todo.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:3,t:"Un evento al que fui",p:"frase",f:"historia",d:{texto:"Estuve en [nombre del evento]. *Lo que más me gustó:* [completá con tu experiencia].",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:3,t:"Preguntale a la comunidad",p:"frase",f:"historia",d:{texto:"¿Qué auto te gustaría ver preparado en el taller? *Contame.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:3,t:"Si vas a vender tu auto",p:"tip",f:"historia",d:{kicker:"DESDE LA VENTA",titulo:"Si vas a vender tu auto, ¿qué mirás primero?",big:"El estado",texto:"Presentación e interior pesan en cómo lo ve el comprador. Te cuento qué conviene hacer y qué no."}}
+];
+const estado = {formato:"historia",plantilla:"servicio",tema:"oscuro",datos:{},cat:0};
+function datosDe(p){ if(!estado.datos[p]){estado.datos[p]={};PLANTILLAS[p].campos.forEach(([k,,,v])=>estado.datos[p][k]=v)} return estado.datos[p]; }
+
+function dibujar(){
+  if(estado.modo==="car" && typeof dibujarCar==="function") return dibujarCar();
+  const F=FORMATOS[estado.formato], P=PLANTILLAS[estado.plantilla], d=datosDe(estado.plantilla);
+  const bg = (estado.plantilla==="evento" && d.foto) ? `<div class="bgimg" style="background-image:url('${d.foto}')"></div>` : "";
+  const st=`width:${F.w}px;height:${F.h}px;--pt:${F.pt}px;--pb:${F.pb}px;--px:${F.px}px;--gap:${F.gap}px;--f-t:${F.t}px;--f-lead:${F.lead}px;--f-chip:${F.chip}px;--f-mono:${F.mono}px;--f-precio:${F.precio}px;--f-cta:${F.cta}px;--f-foot:${F.foot}px;--logo:${F.logo}px;--f-big:${F.big}px;--f-quote:${F.quote}px`;
+  document.getElementById("art").innerHTML=`<div class="art ${estado.tema==="claro"?"claro":""} ${F.css}" id="pieza" style="${st}">${bg}<div class="in">${P.render(d)}</div></div>`;
+  ajustar();
+}
+function ajustar(){
+  const enCar=estado.modo==="car";
+  const F=FORMATOS[enCar?car.formato:estado.formato], st=document.getElementById("stage");
+  const s=Math.min((st.clientWidth-40)/F.w,(st.clientHeight-(enCar?100:40))/F.h,1)||0.3;
+  const pieza=document.getElementById("pieza"), fr=document.getElementById("frame");
+  pieza.style.transform=`scale(${s})`; fr.style.width=F.w*s+"px"; fr.style.height=F.h*s+"px";
+}
+function controles(){
+  const sf=document.getElementById("segFormato"); sf.innerHTML="";
+  Object.entries(FORMATOS).forEach(([k,f])=>{const b=document.createElement("button");b.innerHTML=`${f.n}<small>${f.s}</small>`;b.setAttribute("aria-pressed",k===estado.formato);b.onclick=()=>{estado.formato=k;controles();dibujar()};sf.appendChild(b)});
+  const sp=document.getElementById("selPlantilla"); sp.innerHTML=Object.entries(PLANTILLAS).map(([k,p])=>`<option value="${k}" ${k===estado.plantilla?"selected":""}>${p.n}</option>`).join("");
+  sp.onchange=()=>{estado.plantilla=sp.value;controles();dibujar()};
+  const stm=document.getElementById("segTema"); stm.innerHTML="";
+  [["oscuro","Oscuro"],["claro","Claro"]].forEach(([k,n])=>{const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-pressed",k===estado.tema);b.onclick=()=>{estado.tema=k;controles();dibujar()};stm.appendChild(b)});
+  const c=document.getElementById("campos"); c.innerHTML=""; const d=datosDe(estado.plantilla);
+  PLANTILLAS[estado.plantilla].campos.forEach(([k,lab,tipo])=>{
+    const l=document.createElement("label");l.className="f";l.textContent=lab;c.appendChild(l);
+    if(tipo==="foto"){const i=document.createElement("input");i.type="file";i.accept="image/*";
+      i.onchange=()=>{const fl=i.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{d[k]=r.result;dibujar()};r.readAsDataURL(fl)};c.appendChild(i);
+      if(d[k]){const q=document.createElement("button");q.textContent="Quitar foto";q.className="seg";q.style.cssText="margin-top:6px;padding:6px 10px;border-radius:8px;border:1px solid var(--ui-line);background:none;color:var(--ui-fg);cursor:pointer";q.onclick=()=>{d[k]="";controles();dibujar()};c.appendChild(q)}
+    } else {const e=document.createElement(tipo==="area"?"textarea":"input");if(tipo!=="area")e.type="text";e.value=d[k];e.oninput=()=>{d[k]=e.value;dibujar()};c.appendChild(e)}
+  });
+}
+async function descargar(){
+  const b=document.getElementById("btnPng"); b.disabled=true; b.textContent="Generando…";
+  try{
+    await document.fonts.ready;
+    const F=FORMATOS[estado.formato], n=document.getElementById("pieza");
+    const url=await htmlToImage.toPng(n,{width:F.w,height:F.h,pixelRatio:1,cacheBust:true,style:{transform:"none"}});
+    const a=document.createElement("a");a.href=url;a.download=`alezza-${estado.plantilla}-${estado.formato}.png`;a.click();
+  }catch(e){alert("No se pudo generar la imagen. Probá de nuevo o con otra foto.\n"+e)}
+  b.disabled=false;b.textContent="Descargar PNG";
+}
+function modo(g){
+  document.body.classList.toggle("modo-guia",g);
+  document.getElementById("tabCrear").setAttribute("aria-selected",!g);document.getElementById("tabGuia").setAttribute("aria-selected",g);
+  document.getElementById("controles").style.display=g?"none":"";
+  if(!g)ajustar();
+}
+function aplicarIdea(i){
+  estado.plantilla=i.p; if(i.f) estado.formato=i.f;
+  estado.datos[i.p]=null; datosDe(i.p); Object.assign(estado.datos[i.p],i.d);
+  controles(); dibujar();
+  document.getElementById("stage").scrollIntoView({block:"nearest"});
+}
+function ideas(){
+  const ch=document.getElementById("chipsIdeas"); ch.innerHTML="";
+  CATS.forEach((n,k)=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.setAttribute("aria-pressed",k===estado.cat);b.onclick=()=>{estado.cat=k;ideas()};ch.appendChild(b)});
+  const ls=document.getElementById("listaIdeas"); ls.innerHTML="";
+  IDEAS.filter(i=>i.c===estado.cat).forEach(i=>{const b=document.createElement("button");b.type="button";
+    b.innerHTML=`${esc(i.t)}<small>${PLANTILLAS[i.p].n} · ${FORMATOS[i.f||"historia"].n}</small>`;b.onclick=()=>aplicarIdea(i);ls.appendChild(b)});
+}
+document.getElementById("btnAzar").onclick=()=>{const i=IDEAS[Math.floor(Math.random()*IDEAS.length)];estado.cat=i.c;ideas();aplicarIdea(i)};
+document.getElementById("tabCrear").onclick=()=>modo(false);
+document.getElementById("tabGuia").onclick=()=>modo(true);
+document.getElementById("btnPng").onclick=descargar;
+window.addEventListener("resize",ajustar);
+ideas();controles();dibujar();
+if(document.fonts)document.fonts.ready.then(dibujar);
+</script>
+<script>
+/* ===================== CARRUSELES ===================== */
+const car={tipo:"embudo",formato:"post",tema:"oscuro",i:0,slides:[],caption:"",capEditado:false};
+const S=(lay,et,o={})=>({lay,et,kicker:"",titulo:"",texto:"",big:"",foto:"",l1:"",p1:"",l2:"",p2:"",cta:"",...o});
+const LAY={portada:"Portada",texto:"Texto",big:"Dato grande",foto:"Con foto",cierre:"Cierre con CTA"};
+const CAMPOS={portada:["kicker","titulo","texto","foto"],texto:["kicker","titulo","texto"],big:["kicker","big","texto"],foto:["kicker","titulo","texto","foto"],cierre:["kicker","titulo","l1","p1","l2","p2","cta"]};
+const ROT={kicker:"Etiqueta",titulo:"Título",texto:"Texto (usá «- » al inicio para hacer una lista)",big:"Dato grande",foto:"Foto",l1:"Precio 1 · nombre",p1:"Precio 1 · valor",l2:"Precio 2 · nombre",p2:"Precio 2 · valor",cta:"Botón (un solo pedido)"};
+const AREA=new Set(["titulo","texto"]);
+const HINTS={
+  "Atención":"Una pregunta o un dato que le importe a tu cliente. Corto, sin explicar nada todavía.",
+  "Problema":"Poné en palabras lo que le pasa, como lo diría él.",
+  "Interés":"Un hecho concreto que explique por qué pasa. Sin exagerar.",
+  "Deseo":"La solución en una sola frase.",
+  "Confianza":"Qué incluye y cómo lo hacés. Tres puntos como máximo.",
+  "Prueba":"Una foto real o un caso. Patentes siempre difuminadas.",
+  "Acción":"Un solo pedido: escribir, reservar o guardar. Con precio si es una venta.",
+  "Gancho":"La primera frase tiene que dar ganas de seguir leyendo.",
+  "Contexto":"Dónde estabas y qué querías lograr.",
+  "Conflicto":"Lo que salió mal o lo que costó.",
+  "Duda":"Lo que pensaste en ese momento. Sin dramatizar.",
+  "Giro":"Qué hiciste distinto después.",
+  "Aprendizaje":"Una sola idea que la otra persona se pueda llevar.",
+  "Cierre":"Una invitación suave: conversar, seguirte o contar su caso. Sin presionar."
+};
+const BLANCO={
+  embudo:()=>[
+    S("portada","Atención",{kicker:"PARA VOS",titulo:"Una pregunta o dato que frene el scroll",texto:"Deslizá y te cuento"}),
+    S("texto","Problema",{kicker:"EL PROBLEMA",titulo:"Lo que le pasa a tu cliente",texto:"Contalo con sus palabras."}),
+    S("texto","Interés",{kicker:"POR QUÉ PASA",titulo:"Una razón o un dato",texto:"Un hecho concreto, sin exagerar."}),
+    S("big","Deseo",{kicker:"LA SOLUCIÓN",big:"Tu servicio",texto:"En una frase, qué resuelve."}),
+    S("texto","Confianza",{kicker:"CÓMO LO HAGO",titulo:"Qué incluye",texto:"- Primer punto\n- Segundo punto\n- Tercer punto"}),
+    S("foto","Prueba",{kicker:"PRUEBA",titulo:"Un trabajo real",texto:"Antes y después, o un caso."}),
+    S("cierre","Acción",{kicker:"PEDÍ TU TURNO",titulo:"Nombre del servicio",l1:"Auto",p1:"$000.000",l2:"Camioneta",p2:"$000.000",cta:"Escribime por WhatsApp"})],
+  historia:()=>[
+    S("portada","Gancho",{kicker:"MI HISTORIA",titulo:"Una frase que dé ganas de seguir",texto:"Deslizá"}),
+    S("texto","Contexto",{kicker:"AL PRINCIPIO",titulo:"Dónde estaba",texto:"Qué quería lograr."}),
+    S("texto","Conflicto",{kicker:"LO QUE SALIÓ MAL",titulo:"El problema",texto:"Lo que costó, sin dramatizar."}),
+    S("texto","Duda",{kicker:"LO QUE PENSÉ",titulo:"La duda",texto:"Lo que te preguntaste."}),
+    S("texto","Giro",{kicker:"LO QUE HICE",titulo:"El cambio",texto:"Qué hiciste distinto."}),
+    S("big","Aprendizaje",{kicker:"LO QUE APRENDÍ",big:"Una idea",texto:"Algo que se pueda llevar."}),
+    S("cierre","Cierre",{kicker:"CONTAME",titulo:"¿Y vos, cómo vas con lo tuyo?",cta:"Escribime o seguime"})]
+};
+/* Ideas listas: hechos que contó Bruno y datos ya publicados en la web. Sin cifras ni promesas inventadas. */
+const CAR_IDEAS=[
+ {tipo:"embudo",t:"Pack full: de auto descuidado a auto listo",slides:()=>[
+   S("portada","Atención",{kicker:"PARA TU AUTO",titulo:"¿Hace años que tu auto no recibe un trabajo completo?",texto:"Deslizá y te cuento qué conviene"}),
+   S("texto","Problema",{kicker:"EL PROBLEMA",titulo:"Un lavado no alcanza",texto:"Con el tiempo se acumulan rayas finas, suciedad en el interior y faros opacos. Un lavado común no llega a todo eso."}),
+   S("big","Deseo",{kicker:"LA SOLUCIÓN",big:"Pack full",texto:"Detailing completo para autos y camionetas en Mar del Plata."}),
+   S("texto","Confianza",{kicker:"QUÉ INCLUYE",titulo:"Todo en un solo trabajo",texto:"- Limpieza interior profunda\n- Vano motor\n- Desodorización\n- Corrección de pintura"}),
+   S("texto","Confianza",{kicker:"TIEMPOS Y GARANTÍA",titulo:"Hasta 2 días, con garantía",texto:"Depende de lo que haya que hacer en cada auto. Hay garantía sobre los detalles que se puedan pasar por alto."}),
+   S("foto","Prueba",{kicker:"ASÍ SALE",titulo:"Un auto que pasó por el taller",texto:"Trabajo real, Mar del Plata."}),
+   S("cierre","Acción",{kicker:"PEDÍ TU TURNO",titulo:"Pack full",l1:"Auto",p1:"$250.000",l2:"Camioneta",p2:"$300.000",cta:"Escribime por WhatsApp"})]},
+ {tipo:"embudo",t:"Corrección de rayas en 2 pasos",slides:()=>[
+   S("portada","Atención",{kicker:"PINTURA",titulo:"¿Rayas finas y marcas de lavado en la pintura?",texto:"Deslizá"}),
+   S("texto","Interés",{kicker:"DOS NIVELES",titulo:"No es lo mismo pulir que corregir",texto:"El abrillantado (1 paso) devuelve brillo a una pintura sana. La corrección (2 pasos) trabaja primero las marcas del barniz."}),
+   S("big","Deseo",{kicker:"EL RESULTADO",big:"80 a 90 %",texto:"de las rayas se corrigen con el pulido en 2 pasos."}),
+   S("texto","Confianza",{kicker:"SIN SORPRESAS",titulo:"Lo reviso antes de empezar",texto:"Las rayas muy profundas pueden no salir del todo. Te explico hasta dónde vamos a corregir la parte estética."}),
+   S("texto","Confianza",{kicker:"DESPUÉS",titulo:"Conviene sellarla",texto:"Lo ideal es sellar la pintura con un sellador acrílico o cerámico, según lo que necesite el auto, para proteger el trabajo."}),
+   S("cierre","Acción",{kicker:"PEDÍ TU TURNO",titulo:"Corrección de rayas en 2 pasos",l1:"Auto",p1:"$180.000",l2:"Camioneta",p2:"$210.000",cta:"Escribime por WhatsApp"})]},
+ {tipo:"embudo",t:"Interior: cada 6 meses",slides:()=>[
+   S("portada","Atención",{kicker:"INTERIOR",titulo:"¿Cuándo fue la última vez que limpiaste el interior a fondo?",texto:"Deslizá"}),
+   S("big","Interés",{kicker:"CADA CUÁNTO",big:"Cada 6 meses",texto:"Así el interior se mantiene cuidado con el paso del tiempo."}),
+   S("texto","Confianza",{kicker:"QUÉ INCLUYE",titulo:"Interior completo",texto:"- Butacas\n- Plásticos\n- Alfombras\n- Techo"}),
+   S("foto","Prueba",{kicker:"ASÍ QUEDA",titulo:"Un interior después del taller",texto:"Trabajo real, Mar del Plata."}),
+   S("cierre","Acción",{kicker:"PEDÍ TU TURNO",titulo:"Interior completo",l1:"Auto",p1:"$90.000",l2:"Camioneta",p2:"$90.000",cta:"Escribime por WhatsApp"})]},
+ {tipo:"embudo",t:"Si vas a vender tu auto",slides:()=>[
+   S("portada","Atención",{kicker:"DESDE LA VENTA",titulo:"¿Vas a vender tu auto?",texto:"Antes de publicarlo, mirá esto"}),
+   S("texto","Problema",{kicker:"EL COMPRADOR",titulo:"La primera impresión pesa",texto:"Pintura, interior y faros son lo primero que se mira."}),
+   S("texto","Confianza",{kicker:"LO QUE NO PROMETO",titulo:"Ni un precio ni un porcentaje",texto:"El detailing mejora la presentación, pero el precio de venta depende del mercado."}),
+   S("texto","Confianza",{kicker:"LO QUE SÍ HAGO",titulo:"Te cuento qué conviene",texto:"Lo reviso de punta a punta y te digo qué conviene hacer y qué no, antes de acordar el trabajo."}),
+   S("cierre","Acción",{kicker:"PEDÍ TU TURNO",titulo:"Pack básico o Pack full",l1:"Pack básico (auto)",p1:"$180.000",l2:"Pack full (auto)",p2:"$250.000",cta:"Escribime por WhatsApp"})]},
+ {tipo:"historia",t:"Recorrer agencias sin que me conozcan",slides:()=>[
+   S("portada","Gancho",{kicker:"MI HISTORIA",titulo:"Recorrí agencias sin que nadie me conozca",texto:"Deslizá"}),
+   S("texto","Contexto",{kicker:"AL PRINCIPIO",titulo:"Entraba, me presentaba y ofrecía algo",texto:"Una agencia, después otra, y otra."}),
+   S("texto","Conflicto",{kicker:"LO QUE PASÓ",titulo:"Muchas veces me dijeron que no",texto:"A veces con un no, otras con indiferencia o sin respuesta."}),
+   S("texto","Duda",{kicker:"LO QUE PENSÉ",titulo:"¿Estaré perdiendo el tiempo?",texto:"Me sentí fuera de lugar. Me pregunté qué estaba haciendo ahí."}),
+   S("texto","Giro",{kicker:"LO QUE HICE",titulo:"Volví igual",texto:"Cuando algo no funcionaba, cambiaba la propuesta o buscaba otra oportunidad."}),
+   S("big","Aprendizaje",{kicker:"LO QUE APRENDÍ",big:"Ganas no alcanza",texto:"Hay que generar confianza y entender qué necesita el otro."}),
+   S("cierre","Cierre",{kicker:"CONTAME",titulo:"Si estás empezando algo, ¿cómo vas?",cta:"Escribime o seguime"})]},
+ {tipo:"historia",t:"Por qué creé ALEZZA",slides:()=>[
+   S("portada","Gancho",{kicker:"MI HISTORIA",titulo:"Por qué creé ALEZZA",texto:"Deslizá"}),
+   S("texto","Contexto",{kicker:"LA IDEA",titulo:"Un servicio profesional",texto:"Para particulares, vendedores y agencias. No quería que fuera solo lavar autos."}),
+   S("texto","Conflicto",{kicker:"LO QUE PASÓ",titulo:"Conseguir trabajo fue más difícil",texto:"Me equipé y aprendí, pero los clientes no aparecían."}),
+   S("texto","Duda",{kicker:"LO QUE PENSÉ",titulo:"Hubo días sin sentido",texto:"Me pregunté si mis precios estaban mal o si me faltaba experiencia."}),
+   S("texto","Giro",{kicker:"LO QUE HICE",titulo:"Seguí ajustando",texto:"Probé propuestas, busqué otros clientes y fui aprendiendo."}),
+   S("big","Aprendizaje",{kicker:"LO QUE APRENDÍ",big:"Todavía en camino",texto:"No es una historia terminada."}),
+   S("cierre","Cierre",{kicker:"MIRÁ EL TALLER",titulo:"Así trabajo hoy en Mar del Plata",cta:"Seguime para ver más"})]},
+ {tipo:"historia",t:"Mi primer auto para vender",slides:()=>[
+   S("portada","Gancho",{kicker:"MI HISTORIA",titulo:"Mi primer auto para vender",texto:"Deslizá"}),
+   S("texto","Contexto",{kicker:"LA OPORTUNIDAD",titulo:"Había puesto ilusión",texto:"Era una de las cosas que estaba intentando construir en el rubro."}),
+   S("texto","Conflicto",{kicker:"LO QUE PASÓ",titulo:"Lo choqué",texto:"No fue solo el daño material. Fue sentir que había vuelto a salir mal algo importante."}),
+   S("texto","Duda",{kicker:"LO QUE PENSÉ",titulo:"¿Será que no es para mí?",texto:"Cuando recién empezás, cada error pesa más."}),
+   S("texto","Giro",{kicker:"LO QUE ENTENDÍ",titulo:"Cada decisión se piensa mejor",texto:"No tenía un negocio que absorbiera los errores."}),
+   S("big","Aprendizaje",{kicker:"LO QUE APRENDÍ",big:"Analizar antes",texto:"Mirar cada oportunidad con calma."}),
+   S("cierre","Cierre",{kicker:"CONTAME",titulo:"¿Te pasó algo parecido?",cta:"Escribime o seguime"})]},
+ {tipo:"historia",t:"Lo que me enseñaron los rechazos",slides:()=>[
+   S("portada","Gancho",{kicker:"MI HISTORIA",titulo:"Lo que aprendí de los rechazos",texto:"Deslizá"}),
+   S("texto","Contexto",{kicker:"AL PRINCIPIO",titulo:"Ofrecí mis servicios muchas veces",texto:"Detailing, preparación de autos, propuestas a agencias y particulares."}),
+   S("texto","Conflicto",{kicker:"LO QUE PASÓ",titulo:"No siempre había respuesta",texto:"Agencias sin interés, contactos que no respondían, días sin ningún trabajo."}),
+   S("texto","Duda",{kicker:"LO QUE PENSÉ",titulo:"¿Seguir, cambiar todo o dejarlo?",texto:"No siempre tenía una respuesta."}),
+   S("texto","Giro",{kicker:"LO QUE HICE",titulo:"Probé otra manera",texto:"Otra propuesta, otros clientes, otra oportunidad."}),
+   S("big","Aprendizaje",{kicker:"LO QUE APRENDÍ",big:"Entender al otro",texto:"Si no ve el valor, hay que entender por qué."}),
+   S("cierre","Cierre",{kicker:"CONTAME",titulo:"¿Qué te enseñó un no?",cta:"Escribime o seguime"})]},
+ {tipo:"historia",t:"Me gusta el rubro, pero no alcanza",slides:()=>[
+   S("portada","Gancho",{kicker:"MI HISTORIA",titulo:"Una cosa es que te guste un rubro y otra vivir de él",texto:"Deslizá"}),
+   S("texto","Contexto",{kicker:"LO QUE ME GUSTA",titulo:"Los autos me siguen interesando",texto:"Las operaciones, las agencias, la estética y todo lo que se mueve alrededor."}),
+   S("texto","Conflicto",{kicker:"LO QUE PASÓ",titulo:"Sin resultados, todo pierde fuerza",texto:"Pasan los días y las ganas no alcanzan solas."}),
+   S("texto","Duda",{kicker:"LO QUE PENSÉ",titulo:"¿Y si no soy bueno para esto?",texto:"Esas preguntas existieron. No las voy a ocultar."}),
+   S("texto","Giro",{kicker:"LO QUE ENTENDÍ",titulo:"Tengo que vender mejor",texto:"Negociar mejor, analizar mejor, organizarme y entender los números."}),
+   S("big","Aprendizaje",{kicker:"LO QUE APRENDÍ",big:"Querer no basta",texto:"Todavía lo estoy aprendiendo."}),
+   S("cierre","Cierre",{kicker:"CONTAME",titulo:"¿Te pasó con lo tuyo?",cta:"Escribime o seguime"})]},
+ {tipo:"historia",t:"Dónde busqué clientes cuando no entraban trabajos",slides:()=>[
+   S("portada","Gancho",{kicker:"MI HISTORIA",titulo:"Cuando no entraban trabajos, busqué en otro lado",texto:"Deslizá"}),
+   S("texto","Contexto",{kicker:"AL PRINCIPIO",titulo:"Ofrecía detailing",texto:"Con ganas, herramientas y un servicio pensado."}),
+   S("texto","Conflicto",{kicker:"LO QUE PASÓ",titulo:"Una sola puerta no alcanzaba",texto:"Había días en que no entraba nada."}),
+   S("texto","Giro",{kicker:"LO QUE HICE",titulo:"Probé con otras puertas",texto:"- Agencias\n- Vendedores\n- Particulares\n- Alquiler de vehículos"}),
+   S("big","Aprendizaje",{kicker:"LO QUE APRENDÍ",big:"Probar otra puerta",texto:"A veces el servicio sirve, pero no a quien le estás hablando."}),
+   S("cierre","Cierre",{kicker:"CONTAME",titulo:"¿A quién le sirve lo que hacés?",cta:"Escribime o seguime"})]},
+ {tipo:"historia",t:"Insistir no es lo mismo que acertar",slides:()=>[
+   S("portada","Gancho",{kicker:"MI HISTORIA",titulo:"Insistir no es lo mismo que acertar",texto:"Deslizá"}),
+   S("texto","Contexto",{kicker:"LO QUE HICE",titulo:"Recorrí agencias y ofrecí servicios muchas veces",texto:"Seguí intentando cuando las cosas no salían."}),
+   S("texto","Conflicto",{kicker:"LA REALIDAD",titulo:"Eso no significa que el mercado me deba algo",texto:"Haber seguido intentando tampoco quiere decir que todas mis decisiones fueran correctas."}),
+   S("texto","Duda",{kicker:"LOS ERRORES",titulo:"Hubo errores reales",texto:"Decisiones que tendría que haber analizado mejor y expectativas que no se cumplieron."}),
+   S("big","Aprendizaje",{kicker:"LO QUE APRENDÍ",big:"Insistir mejor",texto:"No solo insistir más."}),
+   S("cierre","Cierre",{kicker:"CONTAME",titulo:"¿En qué estás insistiendo vos?",cta:"Escribime o seguime"})]}
+];
+const varsF=F=>`width:${F.w}px;height:${F.h}px;--pt:${F.pt}px;--pb:${F.pb}px;--px:${F.px}px;--gap:${F.gap}px;--f-t:${F.t}px;--f-lead:${F.lead}px;--f-chip:${F.chip}px;--f-mono:${F.mono}px;--f-precio:${F.precio}px;--f-cta:${F.cta}px;--f-foot:${F.foot}px;--logo:${F.logo}px;--f-big:${F.big}px;--f-quote:${F.quote}px`;
+const fmtT=t=>String(t||"").split("\n").filter(x=>x.trim()!=="").map(x=>/^\s*-\s+/.test(x)?`<div class="li"><i></i><span>${esc(x.replace(/^\s*-\s+/,""))}</span></div>`:`<p>${esc(x)}</p>`).join("");
+function slideHTML(s,i,n){
+  const num=`${String(i+1).padStart(2,"0")} / ${String(n).padStart(2,"0")}`;
+  const top=`<div class="topbar"><span class="mono">ALEZZA</span><span class="mono mut">${num}</span></div>`;
+  const dots=Array.from({length:n},(_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("");
+  const bot=i<n-1?`<div class="bottomrow"><div class="dots">${dots}</div><span class="next" aria-hidden="true">→</span></div>`:"";
+  const chip=s.kicker?`<span class="chip">${esc(s.kicker)}</span>`:"";
+  const mono=s.kicker?`<span class="mono">${esc(s.kicker)}</span>`:"";
+  switch(s.lay){
+    case "portada": return `${top}<div class="grow"></div>${chip}<h1 class="t xl">${esc(s.titulo)}</h1><div class="body">${fmtT(s.texto)}</div><div class="grow"></div>${bot}`;
+    case "big": return `${top}<div class="grow"></div>${mono}<div class="big">${esc(s.big)}</div><div class="body fg">${fmtT(s.texto)}</div><div class="grow"></div>${bot}`;
+    case "foto": return `${top}${mono}${foto(s.foto)}<h2 class="t md">${esc(s.titulo)}</h2><div class="body">${fmtT(s.texto)}</div>${bot}`;
+    case "cierre": {
+      const pr=(s.p1||s.p2)?`<div class="precios">${s.p1?`<div class="precio"><span>${esc(s.l1)}</span><b>${esc(s.p1)}</b></div>`:""}${s.p2?`<div class="precio"><span>${esc(s.l2)}</span><b>${esc(s.p2)}</b></div>`:""}</div>`:"";
+      return `${top}<div class="grow"></div>${chip}<h1 class="t">${esc(s.titulo)}</h1>${pr}${s.cta?`<span class="cta">${esc(s.cta)}</span>`:""}<div class="grow"></div>${foot()}`;
+    }
+    default: return `${top}<div class="grow"></div>${mono}<h2 class="t md">${esc(s.titulo)}</h2><div class="body fg">${fmtT(s.texto)}</div><div class="grow"></div>${bot}`;
+  }
+}
+function dibujarCar(){
+  const F=FORMATOS[car.formato], n=car.slides.length; if(!n) return;
+  car.i=Math.max(0,Math.min(car.i,n-1)); const s=car.slides[car.i];
+  const bg=(s.lay==="portada"&&s.foto)?`<div class="bgimg" style="background-image:url('${s.foto}')"></div>`:"";
+  document.getElementById("art").innerHTML=`<div class="art ${car.tema==="claro"?"claro":""} ${F.css}" id="pieza" style="${varsF(F)}">${bg}<div class="in">${slideHTML(s,car.i,n)}</div></div>`;
+  document.getElementById("nPos").textContent=`${car.i+1} / ${n}`;
+  ajustar();
+}
+function captionDe(){
+  const a=car.slides[0], z=car.slides[car.slides.length-1];
+  const l=[a.titulo||a.kicker||""];
+  if(car.tipo==="embudo"&&z.titulo) l.push("",`${z.titulo}${z.p1?` · desde ${z.p1}`:""}`);
+  if(z.cta) l.push("",z.cta+".");
+  l.push("","Mar del Plata · @alezzamdp");
+  return l.join("\n");
+}
+function sincCaption(){ if(!car.capEditado){ car.caption=captionDe(); const c=document.getElementById("cCap"); if(c) c.value=car.caption; } }
+function cargarSlides(tipo,slides,fmt){ car.tipo=tipo; car.slides=slides; car.i=0; car.capEditado=false; if(fmt) car.formato=fmt; car.caption=captionDe(); }
+function bajar(url,nombre){const a=document.createElement("a");a.href=url;a.download=nombre;document.body.appendChild(a);a.click();a.remove()}
+async function bajarCar(todas){
+  const btn=document.getElementById(todas?"cZip":"cUna"), txt=btn.textContent; btn.disabled=true; btn.textContent="Generando…";
+  try{
+    if(typeof htmlToImage==="undefined") throw new Error("La librería de imágenes no cargó. Necesitás internet para descargar.");
+    await document.fonts.ready; const F=FORMATOS[car.formato], keep=car.i, imgs=[];
+    const idx=todas?car.slides.map((_,k)=>k):[car.i];
+    for(const k of idx){ car.i=k; dibujarCar(); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      imgs.push(await htmlToImage.toPng(document.getElementById("pieza"),{width:F.w,height:F.h,pixelRatio:1,cacheBust:true,style:{transform:"none"}})); }
+    car.i=keep; dibujarCar();
+    const nom=k=>`alezza-carrusel-${String(k+1).padStart(2,"0")}.png`;
+    if(!todas) bajar(imgs[0],nom(keep));
+    else if(typeof JSZip!=="undefined"){ const z=new JSZip(); imgs.forEach((u,k)=>z.file(nom(k),u.split(",")[1],{base64:true}));
+      const blob=await z.generateAsync({type:"blob"}); const u=URL.createObjectURL(blob); bajar(u,"alezza-carrusel.zip"); setTimeout(()=>URL.revokeObjectURL(u),4000); }
+    else for(let k=0;k<imgs.length;k++){ bajar(imgs[k],nom(k)); await new Promise(r=>setTimeout(r,350)); }
+  }catch(e){ alert("No se pudo generar. Probá de nuevo o con otra foto.\n"+e); }
+  btn.disabled=false; btn.textContent=txt;
+}
+function editorCar(){
+  const root=document.getElementById("modoCar"), sl=car.slides[car.i];
+  const sg=(arr,act)=>arr.map(([v,n,sm])=>`<button type="button" data-v="${v}" aria-pressed="${act===v}">${n}${sm?`<small>${sm}</small>`:""}</button>`).join("");
+  root.innerHTML=`
+  <label class="f">Tipo de carrusel</label>
+  <div class="seg" id="cTipo">${sg([["embudo","Embudo de venta","Para vender"],["historia","Historia","Con narrativa"]],car.tipo)}</div>
+  <section class="ideas" style="margin-top:12px"><h3>Ideas de carrusel</h3><p>${car.tipo==="embudo"?"Pensados como embudo: atención, interés, deseo y acción.":"Pensados como historia: gancho, conflicto, giro y cierre suave."}</p><div class="lista" id="cLista"></div></section>
+  <label class="f">Formato</label>
+  <div class="seg" id="cFmt">${sg([["post","Post","1080×1350"],["cuadrado","Cuadrado","1080×1080"]],car.formato)}</div>
+  <label class="f">Fondo</label>
+  <div class="seg" id="cTema">${sg([["oscuro","Oscuro"],["claro","Claro"]],car.tema)}</div>
+  <label class="f">Diapositivas</label>
+  <div class="slist" id="cSlides">${car.slides.map((s,k)=>`<div class="sitem ${k===car.i?"on":""}" data-k="${k}"><b>${k+1}</b><span>${esc(s.et)} · ${LAY[s.lay]}</span><span class="acts"><button type="button" data-a="up" aria-label="Subir">↑</button><button type="button" data-a="down" aria-label="Bajar">↓</button><button type="button" data-a="del" aria-label="Quitar">✕</button></span></div>`).join("")}</div>
+  <button class="azar" id="cAdd" type="button">＋ Agregar diapositiva</button>
+  <div id="cEdit"></div>
+  <label class="f">Texto para el post (caption)</label>
+  <textarea id="cCap" style="min-height:140px"></textarea>
+  <button class="azar" id="cCopy" type="button">Copiar texto</button>
+  <button class="go" id="cZip" type="button">Descargar todas (ZIP)</button>
+  <button class="azar" id="cUna" type="button">Descargar solo esta diapositiva</button>`;
+  // lista de ideas
+  const ls=root.querySelector("#cLista");
+  const ib=(t,fn)=>{const b=document.createElement("button");b.type="button";b.innerHTML=t;b.onclick=fn;ls.appendChild(b)};
+  CAR_IDEAS.filter(x=>x.tipo===car.tipo).forEach(x=>ib(`${esc(x.t)}<small>${x.slides().length} diapositivas</small>`,()=>{cargarSlides(car.tipo,x.slides());editorCar();dibujarCar()}));
+  ib(`Estructura en blanco<small>${car.tipo==="embudo"?"Embudo":"Historia"} con guía en cada paso</small>`,()=>{cargarSlides(car.tipo,BLANCO[car.tipo]());editorCar();dibujarCar()});
+  root.querySelector("#cTipo").onclick=e=>{const b=e.target.closest("button");if(!b)return;cargarSlides(b.dataset.v,BLANCO[b.dataset.v]());editorCar();dibujarCar()};
+  root.querySelector("#cFmt").onclick=e=>{const b=e.target.closest("button");if(!b)return;car.formato=b.dataset.v;editorCar();dibujarCar()};
+  root.querySelector("#cTema").onclick=e=>{const b=e.target.closest("button");if(!b)return;car.tema=b.dataset.v;editorCar();dibujarCar()};
+  root.querySelector("#cSlides").onclick=e=>{
+    const it=e.target.closest(".sitem"); if(!it) return; const k=+it.dataset.k, a=e.target.closest("button")?.dataset.a;
+    if(a==="up"&&k>0){[car.slides[k-1],car.slides[k]]=[car.slides[k],car.slides[k-1]];car.i=k-1}
+    else if(a==="down"&&k<car.slides.length-1){[car.slides[k+1],car.slides[k]]=[car.slides[k],car.slides[k+1]];car.i=k+1}
+    else if(a==="del"){ if(car.slides.length<=2){alert("Un carrusel necesita al menos 2 diapositivas.");return} car.slides.splice(k,1);car.i=Math.min(k,car.slides.length-1)}
+    else if(!a) car.i=k;
+    sincCaption(); editorCar(); dibujarCar();
+  };
+  root.querySelector("#cAdd").onclick=()=>{car.slides.splice(car.i+1,0,S("texto","Interés",{kicker:"NUEVO",titulo:"Título",texto:"Texto"}));car.i++;sincCaption();editorCar();dibujarCar()};
+  // editor de la diapositiva elegida
+  const ed=root.querySelector("#cEdit");
+  const lay=document.createElement("div");
+  lay.innerHTML=`<label class="f">Diseño de la diapositiva ${car.i+1}</label><select id="cLay">${Object.entries(LAY).map(([k,n])=>`<option value="${k}" ${k===sl.lay?"selected":""}>${n}</option>`).join("")}</select>`;
+  ed.appendChild(lay);
+  lay.querySelector("#cLay").onchange=e=>{sl.lay=e.target.value;editorCar();dibujarCar()};
+  CAMPOS[sl.lay].forEach(k=>{
+    const l=document.createElement("label");l.className="f";l.textContent=ROT[k];ed.appendChild(l);
+    if(k==="foto"){const i=document.createElement("input");i.type="file";i.accept="image/*";
+      i.onchange=()=>{const fl=i.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{sl.foto=r.result;editorCar();dibujarCar()};r.readAsDataURL(fl)};ed.appendChild(i);
+      if(sl.foto){const q=document.createElement("button");q.type="button";q.textContent="Quitar foto";q.style.cssText="margin-top:6px;padding:6px 10px;border-radius:8px;border:1px solid var(--ui-line);background:none;color:var(--ui-fg);cursor:pointer";q.onclick=()=>{sl.foto="";editorCar();dibujarCar()};ed.appendChild(q)}
+    } else {
+      const e=document.createElement(AREA.has(k)?"textarea":"input"); if(!AREA.has(k)) e.type="text";
+      if(k==="cta"){e.setAttribute("list","ctaSug")}
+      e.value=sl[k]; e.oninput=()=>{sl[k]=e.value;sincCaption();dibujarCar()}; ed.appendChild(e);
+    }
+  });
+  if(CAMPOS[sl.lay].includes("cta")){const dl=document.createElement("datalist");dl.id="ctaSug";dl.innerHTML=["Escribime por WhatsApp","Pedí tu turno por WhatsApp","Guardalo para después","Contame tu caso","Seguime para ver más","Escribime o seguime"].map(x=>`<option value="${x}">`).join("");ed.appendChild(dl)}
+  if(HINTS[sl.et]){const h=document.createElement("div");h.className="hintbox";h.innerHTML=`<b>${esc(sl.et)}:</b> ${esc(HINTS[sl.et])}`;ed.appendChild(h)}
+  // caption y descargas
+  const cap=root.querySelector("#cCap"); cap.value=car.caption||captionDe(); car.caption=cap.value;
+  cap.oninput=()=>{car.caption=cap.value;car.capEditado=true};
+  root.querySelector("#cCopy").onclick=async e=>{try{await navigator.clipboard.writeText(cap.value);e.target.textContent="¡Copiado!"}catch{cap.select();document.execCommand("copy");e.target.textContent="¡Copiado!"}setTimeout(()=>e.target.textContent="Copiar texto",1500)};
+  root.querySelector("#cZip").onclick=()=>bajarCar(true);
+  root.querySelector("#cUna").onclick=()=>bajarCar(false);
+}
+function setModo(m){
+  estado.modo=m;
+  document.querySelectorAll("#segModo button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
+  document.getElementById("modoPieza").hidden=(m==="car");
+  document.getElementById("modoCar").hidden=(m!=="car");
+  document.getElementById("navCar").hidden=(m!=="car");
+  if(m==="car"){ if(!car.slides.length){const x=CAR_IDEAS[0];cargarSlides(x.tipo,x.slides())} editorCar(); dibujarCar(); }
+  else dibujar();
+}
+document.getElementById("segModo").onclick=e=>{const b=e.target.closest("button");if(b)setModo(b.dataset.m)};
+document.getElementById("nPrev").onclick=()=>{car.i=(car.i-1+car.slides.length)%car.slides.length;editorCar();dibujarCar()};
+document.getElementById("nNext").onclick=()=>{car.i=(car.i+1)%car.slides.length;editorCar();dibujarCar()};
+</script>
+<script>
+/* ===================== GENERADOR DE IDEAS (sin conexión) ===================== */
+const PILARES=["Mi recorrido","Taller y detail","Vender y comprar autos","Eventos y comunidad"];
+/* Ideas de contenido escritas con hechos de Bruno y de la web. fmt = formato sugerido. uso = abre algo ya armado en el estudio. */
+const IDEAS_CONT=[
+ {pil:0,fmt:"Carrusel · Historia",t:"Cómo es presentarte en una agencia sin que te conozcan",gancho:"Entré a una agencia sin conocer a nadie. Esto fue lo que pasó.",idea:"Contá una visita real: qué ofreciste, qué te dijeron y qué cambiarías hoy.",cta:"Preguntá: ¿alguna vez empezaste algo desde cero?",uso:{car:"Recorrer agencias sin que me conozcan"}},
+ {pil:0,fmt:"Post",t:"Gustar el rubro no es lo mismo que vivir de él",gancho:"Una cosa es que te guste un rubro y otra vivir de él.",idea:"Mostrá la diferencia con un ejemplo concreto de tu experiencia.",cta:"Invitá a contar su experiencia en los comentarios.",uso:{pieza:"Gustar el rubro y vivir de él"}},
+ {pil:0,fmt:"Carrusel · Historia",t:"Lo que aprendí de los rechazos",gancho:"Ofrecí mis servicios muchas veces y no siempre hubo respuesta.",idea:"Tres o cuatro rechazos reales y qué cambiaste después de cada uno.",cta:"Cierre suave: ¿qué te enseñó un no?",uso:{car:"Lo que me enseñaron los rechazos"}},
+ {pil:0,fmt:"Carrusel · Historia",t:"Insistir no es lo mismo que acertar",gancho:"Seguir intentando no significa que todas mis decisiones fueran correctas.",idea:"Reconocé un error real sin dramatizar y qué harías distinto. Es la parte que más conecta.",cta:"Preguntá: ¿en qué estás insistiendo vos?",uso:{car:"Insistir no es lo mismo que acertar"}},
+ {pil:0,fmt:"Carrusel · Historia",t:"Dónde busqué clientes cuando no entraban trabajos",gancho:"Cuando no entraban trabajos, probé con otras puertas.",idea:"Agencias, vendedores, particulares y alquiler de vehículos: qué encontraste en cada una.",cta:"Preguntá: ¿a quién le sirve lo que hacés?",uso:{car:"Dónde busqué clientes cuando no entraban trabajos"}},
+ {pil:0,fmt:"Carrusel · Historia",t:"Mi primer auto para vender",gancho:"Mi primer auto para vender lo choqué.",idea:"Contalo sin heroísmo: lo que sentiste y lo que cambió en cómo decidís hoy.",cta:"Preguntá si les pasó algo parecido.",uso:{car:"Mi primer auto para vender"}},
+ {pil:0,fmt:"Historia",t:"Por qué creé ALEZZA",gancho:"No quería que ALEZZA fuera solo lavar autos.",idea:"Para quién la pensaste (particulares, vendedores, agencias) y qué fue más difícil de lo que imaginabas.",cta:"Invitá a seguirte para ver cómo trabajás hoy.",uso:{car:"Por qué creé ALEZZA"}},
+ {pil:0,fmt:"Post",t:"Me sentí fuera de lugar",gancho:"Me sentí fuera de lugar entre gente con su negocio ya armado.",idea:"Una foto tuya y dos frases honestas. Aclará qué hiciste después.",cta:"Pedí que cuenten cuándo se sintieron así.",uso:{pieza:"Me sentí fuera de lugar"}},
+ {pil:1,fmt:"Carrusel · Embudo",t:"Pack full: qué incluye y cuánto sale",gancho:"¿Hace años que tu auto no recibe un trabajo completo?",idea:"Siete diapositivas: problema, solución, qué incluye, tiempos, prueba y precio.",cta:"Escribime por WhatsApp.",uso:{car:"Pack full: de auto descuidado a auto listo"}},
+ {pil:1,fmt:"Carrusel · Embudo",t:"Corrección de rayas: 1 paso o 2 pasos",gancho:"¿Rayas finas y marcas de lavado en la pintura?",idea:"Diferencia entre abrillantado y corrección, hasta dónde llega y por qué se sella.",cta:"Pedí tu turno por WhatsApp.",uso:{car:"Corrección de rayas en 2 pasos"}},
+ {pil:1,fmt:"Carrusel · Embudo",t:"Interior: cada 6 meses",gancho:"¿Cuándo fue la última vez que limpiaste el interior a fondo?",idea:"Qué incluye el interior completo y cada cuánto repetirlo.",cta:"Pedí tu turno por WhatsApp.",uso:{car:"Interior: cada 6 meses"}},
+ {pil:1,fmt:"Post",t:"Después de corregir la pintura: sellarla",gancho:"Corregir la pintura no es el final.",idea:"Por qué sellarla con sellador acrílico o cerámico, según lo que necesite el auto.",cta:"Guardalo para cuando lo necesites.",uso:{pieza:"Después de corregir la pintura"}},
+ {pil:1,fmt:"Post",t:"Garantía sobre los detalles",gancho:"¿Qué pasa si se me pasa un detalle?",idea:"Explicá cómo funciona tu garantía con tus propias palabras y tu estándar de trabajo.",cta:"Escribime por WhatsApp.",uso:{pieza:"Garantía sobre los detalles"}},
+ {pil:1,fmt:"Post",t:"Cuánto tarda una preparación integral",gancho:"Una preparación integral lleva hasta 2 días.",idea:"Mostrá un auto en proceso: qué se hace cada día.",cta:"Pedí tu turno por WhatsApp.",uso:{pieza:"Cuánto tarda una preparación integral"}},
+ {pil:1,fmt:"Post",t:"Un antes y después real",gancho:"Mirá cómo cambia.",idea:"Mismo plano antes y después, con el nombre del servicio y Mar del Plata en el texto.",cta:"Turnos por WhatsApp.",uso:{pieza:"Corrección de rayas, antes y después"}},
+ {pil:1,fmt:"Post",t:"Faros amarillentos: pulido de ópticas",gancho:"¿Faros amarillentos? Se pueden pulir.",idea:"Antes y después de un faro. Hoy el pulido de ópticas figura como servicio suelto en la web.",cta:"Pedí tu turno por WhatsApp."},
+ {pil:1,fmt:"Carrusel · Embudo",t:"Lavado común, lavado técnico y detailing",gancho:"¿En qué se diferencian un lavado común, un lavado técnico y un detailing?",idea:"Una diapositiva por servicio, con lo que incluye y para quién conviene. Responde una de las preguntas que hoy Google asocia a tu rubro.",cta:"Elegí según el estado de tu auto."},
+ {pil:1,fmt:"Historia",t:"Sin sorpresas: hasta dónde corregimos",gancho:"Antes de empezar te explico hasta dónde vamos a corregir.",idea:"Mostrá esa charla con el auto: qué se corrige, qué puede no salir del todo.",cta:"Escribime por WhatsApp.",uso:{pieza:"Te explico hasta dónde corregimos"}},
+ {pil:2,fmt:"Carrusel · Embudo",t:"Si vas a vender tu auto",gancho:"¿Vas a vender tu auto?",idea:"Qué mira un comprador, qué no prometés y qué sí hacés. Sin porcentajes.",cta:"Escribime por WhatsApp.",uso:{car:"Si vas a vender tu auto"}},
+ {pil:2,fmt:"Post",t:"Lo que no te prometo",gancho:"No te prometo que tu auto se venda más caro.",idea:"El detailing mejora la presentación, pero el precio depende del mercado. Esa honestidad genera confianza.",cta:"Pedí que te cuenten qué dudas tienen."},
+ {pil:2,fmt:"Historia",t:"Qué mira un comprador primero",gancho:"Pintura, interior y faros: lo primero que se mira.",idea:"Preguntale a tus seguidores qué miran ellos primero al comprar un auto.",cta:"Encuesta en historias."},
+ {pil:2,fmt:"Post",t:"Una operación y lo que me dejó",gancho:"Esta operación me dejó una enseñanza.",idea:"Contá una operación real, con o sin cifras, y qué aprendiste. [Completá con tu caso]",cta:"Preguntá cómo lo habrían encarado ellos."},
+ {pil:3,fmt:"Historia",t:"Un evento al que fui",gancho:"Estuve en [nombre del evento].",idea:"Tres o cuatro fotos o videos cortos, y qué fue lo que más te gustó.",cta:"Preguntá a qué evento deberías ir.",uso:{pieza:"Un evento al que fui"}},
+ {pil:3,fmt:"Historia",t:"¿Qué auto querés ver preparado?",gancho:"¿Qué auto te gustaría ver preparado en el taller?",idea:"Dejá una caja de preguntas y respondé con el auto que más piden.",cta:"Contame en los comentarios.",uso:{pieza:"Preguntale a la comunidad"}},
+ {pil:3,fmt:"Post",t:"Quién está detrás de ALEZZA",gancho:"Soy Bruno, el pibe detrás de ALEZZA.",idea:"Una foto tuya y tres cosas que te gustan: autos, vender, detail y eventos.",cta:"Invitá a seguirte.",uso:{pieza:"Me gustan los autos, el detail y los eventos"}},
+ {pil:3,fmt:"Historia",t:"Pregunta de la semana",gancho:"¿Cada cuánto limpiás el interior de tu auto?",idea:"Encuesta en historias y después respondés con el dato de los 6 meses.",cta:"Votá en la encuesta."}
+];
+/* Reels: guion con gancho, pasos, texto en pantalla y cierre. Sin cifras ni promesas inventadas. */
+const REELS=[
+ {pil:1,t:"Un día en el taller",dur:"20 a 30 s",gancho:"Así arranca mi día en el taller.",pasos:["Plano del auto que llega (3 s).","Cortes rápidos del proceso: lavado, interior, pulido.","Plano final del auto terminado, de frente."],pantalla:"Un día en ALEZZA · Mar del Plata",audio:"Ruido real del taller o música tranquila. Sin voz.",caption:"Un día en el taller. Detailing en Mar del Plata. ¿Qué auto te gustaría ver?",cta:"Turnos por WhatsApp"},
+ {pil:1,t:"Antes y después en 15 segundos",dur:"10 a 15 s",gancho:"Mirá cómo cambia.",pasos:["Plano fijo del antes (2 s).","Pasá la mano o una esponja frente a la cámara como transición.","Mismo plano del después (5 s)."],pantalla:"Corrección de rayas en 2 pasos",audio:"Un sonido de transición o música con golpe. Sin voz.",caption:"Antes y después. Corrección de rayas en Mar del Plata.",cta:"Pedí tu turno por WhatsApp"},
+ {pil:1,t:"¿Cada cuánto limpiar el interior?",dur:"10 a 15 s",gancho:"Cada 6 meses.",pasos:["Hablale a cámara y dá la respuesta en la primera frase.","Mostrá el interior limpio (butacas, plásticos, alfombras).","Cerrá con una pregunta: ¿cuándo fue la última vez?"],pantalla:"Interior: cada 6 meses",audio:"Tu voz, sin música.",caption:"El interior conviene repetirlo cada 6 meses. ¿Y el tuyo?",cta:"Comentá tu respuesta"},
+ {pil:1,t:"Después de corregir la pintura",dur:"15 a 20 s",gancho:"Corregir la pintura no es el final.",pasos:["Mostrá la pintura ya corregida.","Explicá: lo ideal es sellarla con un sellador acrílico o cerámico, según lo que necesite el auto.","Cerrá: así se protege el trabajo."],pantalla:"Corregir + sellar",audio:"Tu voz con música baja.",caption:"Después de corregir el barniz, lo ideal es sellarlo para proteger el trabajo.",cta:"Guardalo"},
+ {pil:1,t:"Corrección de rayas: 1 paso o 2",dur:"20 a 30 s",gancho:"¿Abrillantado o corrección? No es lo mismo.",pasos:["Plano de una pintura con rayas finas.","Explicá: el abrillantado devuelve brillo a una pintura sana.","Explicá: la corrección en 2 pasos trabaja primero las marcas del barniz y corrige entre el 80 y el 90 % de las rayas."],pantalla:"1 paso = brillo · 2 pasos = corrección",audio:"Tu voz.",caption:"Abrillantado y corrección no son lo mismo. Pulido en Mar del Plata.",cta:"Escribime por WhatsApp"},
+ {pil:1,t:"El Pack full: qué incluye y cuánto sale",dur:"25 a 35 s",gancho:"Esto es lo que incluye un detailing completo.",pasos:["Mostrá cada trabajo mientras lo nombrás: interior profundo, vano motor, desodorización, corrección de pintura.","Poné el precio en pantalla: auto $250.000 · camioneta $300.000.","Cerrá con el tiempo: hasta 2 días."],pantalla:"Pack full · Mar del Plata",audio:"Tu voz con música baja.",caption:"Pack full: detailing completo en Mar del Plata. Precios a la vista.",cta:"Pedí tu turno por WhatsApp"},
+ {pil:1,t:"Preparación integral: barniz, motor y habitáculo",dur:"25 a 35 s",gancho:"Tres etapas, un solo trabajo.",pasos:["Barniz: mostrá el pulido.","Motor: mostrá la limpieza del vano motor.","Habitáculo: mostrá el interior y cerrá con el auto terminado."],pantalla:"Barniz · Motor · Habitáculo",audio:"Música tranquila. Textos en pantalla.",caption:"Preparación integral: barniz, motor y habitáculo.",cta:"Escribime por WhatsApp"},
+ {pil:1,t:"Interior completo en 20 segundos",dur:"15 a 20 s",gancho:"Mirá cómo queda un interior.",pasos:["Time-lapse de las butacas.","Plásticos y alfombras.","El techo y el plano final."],pantalla:"Interior completo · Mar del Plata",audio:"Música con ritmo.",caption:"Interior completo: butacas, plásticos, alfombras y techo.",cta:"Pedí tu turno"},
+ {pil:1,t:"Faros amarillentos",dur:"10 a 15 s",gancho:"¿Faros amarillentos? Mirá.",pasos:["Plano del faro antes.","El pulido en acción.","El faro después, con luz."],pantalla:"Pulido de ópticas",audio:"Sonido del pulido.",caption:"Pulido de ópticas: faros transparentes.",cta:"Escribime por WhatsApp"},
+ {pil:1,t:"Sin sorpresas",dur:"15 a 25 s",gancho:"Antes de tocar el auto, lo reviso de punta a punta.",pasos:["Revisá el auto frente a cámara.","Mostrá qué se puede corregir y qué puede no salir del todo.","Cerrá: te explico hasta dónde vamos a corregir antes de empezar."],pantalla:"Sin sorpresas",audio:"Tu voz.",caption:"Te explico hasta dónde vamos a corregir la parte estética antes de empezar.",cta:"Escribime por WhatsApp"},
+ {pil:2,t:"Lo que NO te prometo",dur:"15 a 25 s",gancho:"No te prometo que tu auto se venda más caro.",pasos:["Hablale a cámara.","Explicá: el detailing mejora la presentación, pero el precio de venta depende del mercado.","Cerrá con lo que sí hacés: lo revisás de punta a punta y decís qué conviene hacer y qué no."],pantalla:"Honestidad primero",audio:"Tu voz, sin música.",caption:"No prometo porcentajes. Prometo decirte qué conviene.",cta:"Escribime por WhatsApp"},
+ {pil:2,t:"Qué miro primero en un auto",dur:"20 a 30 s",gancho:"Esto es lo primero que miro de un auto.",pasos:["Recorré el auto con la cámara: pintura, interior, faros.","Decí qué te dice cada cosa.","Cerrá con una pregunta a la gente."],pantalla:"Pintura · Interior · Faros",audio:"Tu voz.",caption:"Lo primero que se mira de un auto. ¿Y vos qué mirás?",cta:"Comentá"},
+ {pil:0,t:"Entré a una agencia y me dijeron que no",dur:"30 a 45 s",gancho:"Entré a una agencia sin conocer a nadie.",pasos:["Hablale a cámara, sin música.","Contá una visita real en dos frases: qué ofreciste y qué te dijeron.","Cerrá con lo que aprendiste: volver con otra propuesta, no repetir la misma."],pantalla:"Lo que aprendí de un no",audio:"Tu voz, sin música.",caption:"Me dijeron que no muchas veces. Esto aprendí.",cta:"Contame tu experiencia"},
+ {pil:0,t:"Mi primer auto para vender",dur:"30 a 45 s",gancho:"Mi primer auto para vender lo choqué.",pasos:["Hablale a cámara con calma.","Contá qué esperabas y qué pasó, sin dramatizar.","Cerrá con lo que cambió en cómo decidís hoy."],pantalla:"Mi primer auto",audio:"Tu voz.",caption:"Un golpe duro. Esto aprendí.",cta:"¿Te pasó algo parecido?"},
+ {pil:0,t:"Por qué creé ALEZZA",dur:"30 a 40 s",gancho:"No quería que ALEZZA fuera solo lavar autos.",pasos:["Mostrá el taller de fondo.","Contá la idea: un servicio profesional para particulares, vendedores y agencias.","Cerrá con lo que seguís aprendiendo."],pantalla:"ALEZZA · Mar del Plata",audio:"Tu voz.",caption:"Por qué creé ALEZZA.",cta:"Seguime para ver cómo trabajo"},
+ {pil:0,t:"Lo que me enseñaron los rechazos, en 3 cosas",dur:"25 a 35 s",gancho:"Tres cosas que aprendí de los rechazos.",pasos:["Texto en pantalla: 1. Entender al otro.","Texto en pantalla: 2. Cambiar la propuesta.","Texto en pantalla: 3. Generar confianza. Cerrá con una pregunta."],pantalla:"1 · 2 · 3",audio:"Tu voz o texto con música.",caption:"Tres cosas que aprendí de los rechazos.",cta:"¿Cuál te sirve a vos?"},
+ {pil:0,t:"Gustar el rubro no alcanza",dur:"20 a 30 s",gancho:"Una cosa es que te guste un rubro y otra vivir de él.",pasos:["Hablale a cámara.","Contá qué te gusta del rubro y qué todavía estás aprendiendo.","Cerrá con una pregunta."],pantalla:"Gustar ≠ vivir de",audio:"Tu voz.",caption:"Me gusta el rubro. Vivir de él es otra cosa.",cta:"Comentá tu caso"},
+ {pil:3,t:"Un evento de autos: lo que vi",dur:"20 a 30 s",gancho:"Mirá lo que vi en [nombre del evento].",pasos:["Filmá cuatro planos cortos del lugar.","Un plano tuyo contando qué te gustó.","Cerrá con una pregunta."],pantalla:"[Nombre del evento]",audio:"Ruido ambiente o música.",caption:"Estuve en [evento]. Lo que más me gustó: [completá].",cta:"¿A cuál voy la próxima?"},
+ {pil:3,t:"¿Qué auto preparamos la próxima?",dur:"10 a 15 s",gancho:"¿Qué auto querés ver en el taller?",pasos:["Mostrá dos o tres autos que pasaron por el taller.","Preguntá cuál les gustaría ver.","Pedí que lo comenten."],pantalla:"¿Cuál elegís?",audio:"Tu voz o música ágil.",caption:"Decime qué auto querés ver preparado.",cta:"Comentá"},
+ {pil:3,t:"Quién está detrás de ALEZZA",dur:"20 a 30 s",gancho:"Soy Bruno, el pibe detrás de ALEZZA.",pasos:["Presentate en una frase.","Mostrá tres cosas que te gustan: autos, vender, detail y eventos.","Cerrá invitando a seguirte."],pantalla:"Bruno · ALEZZA",audio:"Tu voz.",caption:"Soy Bruno. Autos, detail, venta y eventos.",cta:"Seguime"}
+];
+/* Pool de contenido: lo escrito + lo ya armado en el estudio que no esté arriba */
+const POOL=[...IDEAS_CONT];
+(()=>{
+  const usados=new Set(IDEAS_CONT.flatMap(x=>[x.uso&&x.uso.pieza,x.uso&&x.uso.car]).filter(Boolean));
+  const limpio=s=>String(s||"").replace(/\*/g,"");
+  IDEAS.forEach(i=>{ if(!usados.has(i.t)) POOL.push({pil:i.c===2?1:i.c===3?3:0,fmt:PLANTILLAS[i.p].n,t:i.t,gancho:limpio(i.d.texto||i.d.titulo),idea:"Ya está armada en el estudio: abrila y adaptala con tu foto.",cta:"",uso:{pieza:i.t}}); });
+  CAR_IDEAS.forEach(x=>{ if(!usados.has(x.t)) POOL.push({pil:x.tipo==="embudo"?1:0,fmt:"Carrusel · "+(x.tipo==="embudo"?"Embudo":"Historia"),t:x.t,gancho:limpio(x.slides()[0].titulo),idea:"Ya está armado en el estudio: abrilo y adaptalo.",cta:"",uso:{car:x.t}}); });
+})();
+const gen={pil:-1,visto:{c:new Set(),r:new Set()},modo:"c"};
+function sacar(arr,n,k){
+  let cand=arr.filter((x,i)=>(gen.pil<0||x.pil===gen.pil)&&!gen.visto[k].has(i));
+  if(cand.length<n){ arr.forEach((x,i)=>{ if(gen.pil<0||x.pil===gen.pil) gen.visto[k].delete(i)}); cand=arr.filter(x=>gen.pil<0||x.pil===gen.pil); }
+  const idx=arr.map((x,i)=>i).filter(i=>cand.includes(arr[i]));
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  const pick=idx.slice(0,n); pick.forEach(i=>gen.visto[k].add(i)); return pick.map(i=>arr[i]);
+}
+const copiar=async(txt,btn)=>{try{await navigator.clipboard.writeText(txt)}catch{const t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}const o=btn.textContent;btn.textContent="¡Copiado!";setTimeout(()=>btn.textContent=o,1400)};
+function abrirUso(u){
+  if(u.pieza){const i=IDEAS.find(x=>x.t===u.pieza); if(i){setModo("pieza");aplicarIdea(i)}}
+  else if(u.car){const x=CAR_IDEAS.find(y=>y.t===u.car); if(x){setModo("car");cargarSlides(x.tipo,x.slides());editorCar();dibujarCar()}}
+}
+function vista(titulo,sub,html){ document.getElementById("ideasView").innerHTML=`<h2>${titulo}</h2><p class="sub">${sub}</p><div class="cards">${html}</div>`; }
+function generarContenido(){
+  gen.modo="c"; const lista=sacar(POOL,6,"c");
+  vista("Ideas para el contenido",`${gen.pil<0?"De todos los temas":PILARES[gen.pil]} · 6 ideas. Tocá <b>Generar</b> otra vez para ver más.`,
+    lista.map((x,k)=>`<article class="card"><div class="badges"><span class="badge r">${esc(x.fmt)}</span><span class="badge">${esc(PILARES[x.pil])}</span></div>
+      <h3>${esc(x.t)}</h3><div class="k">Gancho</div><p>${esc(x.gancho)}</p><div class="k">Idea</div><p>${esc(x.idea)}</p>${x.cta?`<div class="k">Cierre</div><p>${esc(x.cta)}</p>`:""}
+      <div class="btns">${x.uso?`<button class="p" data-a="uso" data-k="${k}">Abrir en el estudio</button>`:""}<button data-a="copy" data-k="${k}">Copiar</button></div></article>`).join(""));
+  const v=document.getElementById("ideasView");
+  v.onclick=e=>{const b=e.target.closest("button");if(!b)return;const x=lista[+b.dataset.k];
+    if(b.dataset.a==="uso")abrirUso(x.uso);
+    else copiar(`${x.t} (${x.fmt})\nGancho: ${x.gancho}\nIdea: ${x.idea}${x.cta?"\nCierre: "+x.cta:""}`,b)};
+  document.getElementById("iEstado").textContent=`Ideas de contenido: ${POOL.filter(x=>gen.pil<0||x.pil===gen.pil).length} disponibles en este tema.`;
+}
+function generarReels(){
+  gen.modo="r"; const lista=sacar(REELS,4,"r");
+  vista("Ideas de reels",`${gen.pil<0?"De todos los temas":PILARES[gen.pil]} · 4 guiones. Tocá <b>Generar</b> otra vez para ver más.`,
+    lista.map((x,k)=>`<article class="card"><div class="badges"><span class="badge r">Reel · ${esc(x.dur)}</span><span class="badge">${esc(PILARES[x.pil])}</span></div>
+      <h3>${esc(x.t)}</h3><div class="k">Gancho (primeros 3 s)</div><p>${esc(x.gancho)}</p>
+      <div class="k">Guion</div><ol>${x.pasos.map(p=>`<li>${esc(p)}</li>`).join("")}</ol>
+      <div class="k">Texto en pantalla</div><p>${esc(x.pantalla)}</p><div class="k">Audio</div><p>${esc(x.audio)}</p>
+      <div class="k">Texto del post</div><p>${esc(x.caption)}</p><div class="k">Cierre</div><p>${esc(x.cta)}</p>
+      <div class="btns"><button class="p" data-a="copy" data-k="${k}">Copiar guion</button></div></article>`).join(""));
+  document.getElementById("ideasView").onclick=e=>{const b=e.target.closest("button");if(!b)return;const x=lista[+b.dataset.k];
+    copiar(`REEL: ${x.t} (${x.dur})\n\nGANCHO: ${x.gancho}\n\nGUION:\n${x.pasos.map((p,i)=>`${i+1}. ${p}`).join("\n")}\n\nTEXTO EN PANTALLA: ${x.pantalla}\nAUDIO: ${x.audio}\n\nTEXTO DEL POST: ${x.caption}\nCIERRE: ${x.cta}`,b)};
+  document.getElementById("iEstado").textContent=`Reels: ${REELS.filter(x=>gen.pil<0||x.pil===gen.pil).length} guiones disponibles en este tema.`;
+}
+function chipsPil(){
+  const c=document.getElementById("iPil"); c.innerHTML="";
+  [["Todos",-1],...PILARES.map((n,i)=>[n,i])].forEach(([n,v])=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.setAttribute("aria-pressed",gen.pil===v);b.onclick=()=>{gen.pil=v;chipsPil();gen.modo==="r"?generarReels():generarContenido()};c.appendChild(b)});
+}
+document.getElementById("iCont").onclick=generarContenido;
+document.getElementById("iReel").onclick=generarReels;
+chipsPil();
+{ const base=setModo;
+  setModo=function(m){
+    const ver=m==="ideas", st=document.getElementById("stage");
+    document.getElementById("modoIdeas").hidden=!ver; document.getElementById("ideasView").hidden=!ver;
+    document.getElementById("frame").hidden=ver; st.classList.toggle("ver-ideas",ver);
+    if(ver){ estado.modo="ideas";
+      document.querySelectorAll("#segModo button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==="ideas"));
+      document.getElementById("modoPieza").hidden=true; document.getElementById("modoCar").hidden=true; document.getElementById("navCar").hidden=true;
+      if(!document.getElementById("ideasView").children.length) generarContenido(); return; }
+    base(m);
+  };
+}
+</script>
+</body>
+</html>
