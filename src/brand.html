@@ -405,7 +405,9 @@ async function descargar(){
     await document.fonts.ready;
     const F=FORMATOS[estado.formato], n=document.getElementById("pieza");
     const url=await htmlToImage.toPng(n,{width:F.w,height:F.h,pixelRatio:1,cacheBust:true,style:{transform:"none"}});
-    const a=document.createElement("a");a.href=url;a.download=`alezza-${estado.plantilla}-${estado.formato}.png`;a.click();
+    const nombre=`alezza-${estado.plantilla}-${estado.formato}.png`;
+    if(esMovil()) await entregar([[url,nombre]]);
+    else {const a=document.createElement("a");a.href=url;a.download=nombre;a.click();}
   }catch(e){alert("No se pudo generar la imagen. Probá de nuevo o con otra foto.\n"+e)}
   b.disabled=false;b.textContent="Descargar PNG";
 }
@@ -434,6 +436,7 @@ document.getElementById("tabGuia").onclick=()=>modo(true);
 document.getElementById("btnPng").onclick=descargar;
 window.addEventListener("resize",ajustar);
 ideas();controles();dibujar();
+if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)) document.getElementById("btnPng").textContent="Guardar en Fotos";
 if(document.fonts)document.fonts.ready.then(dibujar);
 </script>
 <script>
@@ -611,7 +614,8 @@ async function bajarCar(todas){
       imgs.push(await htmlToImage.toPng(document.getElementById("pieza"),{width:F.w,height:F.h,pixelRatio:1,cacheBust:true,style:{transform:"none"}})); }
     car.i=keep; dibujarCar();
     const nom=k=>`alezza-carrusel-${String(k+1).padStart(2,"0")}.png`;
-    if(!todas) bajar(imgs[0],nom(keep));
+    if(esMovil()) await entregar(imgs.map((u,k)=>[u,nom(todas?k:keep)]));
+    else if(!todas) bajar(imgs[0],nom(keep));
     else if(typeof JSZip!=="undefined"){ const z=new JSZip(); imgs.forEach((u,k)=>z.file(nom(k),u.split(",")[1],{base64:true}));
       const blob=await z.generateAsync({type:"blob"}); const u=URL.createObjectURL(blob); bajar(u,"alezza-carrusel.zip"); setTimeout(()=>URL.revokeObjectURL(u),4000); }
     else for(let k=0;k<imgs.length;k++){ bajar(imgs[k],nom(k)); await new Promise(r=>setTimeout(r,350)); }
@@ -636,8 +640,8 @@ function editorCar(){
   <label class="f">Texto para el post (caption)</label>
   <textarea id="cCap" style="min-height:140px"></textarea>
   <button class="azar" id="cCopy" type="button">Copiar texto</button>
-  <button class="go" id="cZip" type="button">Descargar todas (ZIP)</button>
-  <button class="azar" id="cUna" type="button">Descargar solo esta diapositiva</button>`;
+  <button class="go" id="cZip" type="button">${esMovil()?"Guardar todas en Fotos":"Descargar todas (ZIP)"}</button>
+  <button class="azar" id="cUna" type="button">${esMovil()?"Guardar solo esta en Fotos":"Descargar solo esta diapositiva"}</button>`;
   // lista de ideas
   const ls=root.querySelector("#cLista");
   const ib=(t,fn)=>{const b=document.createElement("button");b.type="button";b.innerHTML=t;b.onclick=fn;ls.appendChild(b)};
@@ -680,6 +684,29 @@ function editorCar(){
   root.querySelector("#cCopy").onclick=async e=>{try{await navigator.clipboard.writeText(cap.value);e.target.textContent="¡Copiado!"}catch{cap.select();document.execCommand("copy");e.target.textContent="¡Copiado!"}setTimeout(()=>e.target.textContent="Copiar texto",1500)};
   root.querySelector("#cZip").onclick=()=>bajarCar(true);
   root.querySelector("#cUna").onclick=()=>bajarCar(false);
+}
+/* En iPhone y Android las imágenes se guardan en Fotos desde el menú de compartir ("Guardar imagen"). */
+function esMovil(){ return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1); }
+async function entregar(items){
+  const files=await Promise.all(items.map(async([u,n])=>new File([await (await fetch(u)).blob()],n,{type:"image/png"})));
+  if(navigator.canShare && navigator.canShare({files})) return modalFotos(files);
+  for(const [u,n] of items){ bajar(u,n); await new Promise(r=>setTimeout(r,400)); }
+}
+function modalFotos(files){
+  return new Promise(res=>{
+    const m=document.createElement("div"); m.id="mFotos";
+    m.style.cssText="position:fixed;inset:0;background:rgb(0 0 0/.72);display:grid;place-items:center;z-index:99;padding:20px";
+    const n=files.length;
+    m.innerHTML=`<div style="background:var(--ui-card);color:var(--ui-fg);border-radius:20px;padding:22px;max-width:360px;width:100%;text-align:center">
+      <h3 style="margin:0 0 6px;font-family:Geist,sans-serif">${n===1?"Imagen lista":n+" imágenes listas"}</h3>
+      <p style="margin:0 0 14px;color:var(--ui-mute);font-size:14px;line-height:1.4">Tocá el botón y en el menú elegí <b>${n===1?"Guardar imagen":"Guardar "+n+" imágenes"}</b>. Se guardan en Fotos.</p>
+      <button class="go" id="mGuardar" type="button" style="margin-top:0">Guardar en Fotos</button>
+      <button class="azar" id="mCerrar" type="button">Cerrar</button></div>`;
+    document.body.appendChild(m);
+    const cerrar=()=>{m.remove();res()};
+    m.querySelector("#mCerrar").onclick=cerrar;
+    m.querySelector("#mGuardar").onclick=async()=>{ try{ await navigator.share({files,title:"ALEZZA"}); cerrar(); }catch(e){ if(e&&e.name!=="AbortError") alert("No se pudo abrir el menú de compartir. Probá de nuevo."); } };
+  });
 }
 function setModo(m){
   estado.modo=m;
