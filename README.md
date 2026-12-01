@@ -12,6 +12,7 @@ Herramienta para crear flyers, historias, posts y carruseles con la marca de ALE
 - **Pieza única:** 5 plantillas (servicio y precio, antes y después, consejo, frase, evento) en 3 formatos.
 - **Carrusel:** embudo de venta o historia con narrativa, con editor de diapositivas y descarga en ZIP.
 - **Ideas:** generador de ideas de contenido y de reels.
+- **Medidas de Instagram:** historia 1080×1920, post 1080×1350 (4:5) y cuadrado 1080×1080. El estudio dibuja guías de zonas tapadas o recortadas (no salen en la imagen) y avisa si algo se sale.
 - **Guía de marca:** colores, tipografías y reglas.
 
 ## Para modificarlo
