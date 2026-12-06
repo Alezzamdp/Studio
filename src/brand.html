@@ -49,7 +49,7 @@ input[type=file]{width:100%;font-size:13px;color:var(--ui-mute)}
 .go:disabled{opacity:.6}
 .stage{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto;padding:20px;background:
   radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--ui-fg) 14%,transparent) 1px,transparent 0) 0 0/22px 22px}
-.frame{position:relative;box-shadow:0 20px 60px rgb(0 0 0/.35);border-radius:6px;overflow:hidden}
+.frame{flex:none;position:relative;box-shadow:0 20px 60px rgb(0 0 0/.35);border-radius:6px;overflow:hidden}
 .hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--ui-mute)}
 .guide{display:none;grid-column:1/-1;padding:28px;overflow:auto}
 .guide h2{font-family:Geist,sans-serif;letter-spacing:-.03em;margin:28px 0 10px}
@@ -128,6 +128,10 @@ body.modo-guia .guide{display:block}
 .art *{margin:0}
 .art .in{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;gap:var(--gap);padding:var(--pt) var(--px) var(--pb)}
 .art .bgimg{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0}
+.encuadre{margin-top:8px;padding:10px 12px;border:1px solid var(--ui-line);border-radius:10px;display:grid;gap:6px}
+.encuadre label{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:8px;font-size:12px;color:var(--ui-mute)}
+.encuadre input[type=range]{width:100%;accent-color:var(--rosa)}
+.encuadre button{justify-self:start;padding:5px 10px;border-radius:8px;border:1px solid var(--ui-line);background:none;color:var(--ui-fg);cursor:pointer;font:inherit;font-size:12px}
 .art .bgimg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(10 10 10/.55),rgb(10 10 10/.88))}
 .art.claro .bgimg::after{background:linear-gradient(180deg,rgb(255 255 255/.55),rgb(255 255 255/.92))}
 .art .chip{align-self:flex-start;padding:10px 26px;border-radius:999px;background:#ff2e93;color:#0a0a0a;font-weight:700;font-size:var(--f-chip);letter-spacing:.02em}
@@ -136,6 +140,7 @@ body.modo-guia .guide{display:block}
 .art .t{font-size:var(--f-t)}
 .art .lead{font-size:var(--f-lead);line-height:1.3;color:var(--mute)}
 .art .foto{flex:1;min-height:0;border-radius:32px;background:var(--soft) center/cover no-repeat;position:relative;overflow:hidden;border:2px solid var(--line)}
+.art .fimg{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat}
 .art .foto.vacia::before{content:"Subí una foto";position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:30px;opacity:.7}
 .art .foto .tag{position:absolute;left:20px;top:20px;padding:8px 18px;border-radius:999px;background:#ff2e93;color:#0a0a0a;font-weight:700;font-size:28px}
 .art .precios{display:grid;gap:14px}
@@ -215,7 +220,7 @@ body.modo-guia .guide{display:block}
       <div id="modoIdeas" hidden>
         <section class="ideas"><h3>Generador de ideas</h3>
           <p>Salen de tu recorrido y de lo que ya publicaste en la web. Son borradores: ajustalos a tu realidad antes de grabar o publicar.</p>
-          <p><b>Para equilibrar el perfil:</b> alterná dos publicaciones del taller por cada una personal. Un cliente nuevo tiene que ver primero qué hacés y después quién sos.</p></section>
+          <p><b>Para equilibrar el perfil:</b> la mayoría de lo que publiques tiene que hablarle al dueño de un auto (tema "Para tu auto" y "Taller y detail"), y de vez en cuando una historia personal. Un cliente nuevo tiene que ver primero qué hacés por su auto y después quién sos. Es una guía, no una regla probada: ajustala con lo que veas que funciona.</p></section>
         <label class="f">Tema</label>
         <div class="chips" id="iPil"></div>
         <button class="go" id="iCont" type="button">Generar ideas para el contenido</button>
@@ -252,6 +257,13 @@ body.modo-guia .guide{display:block}
     <p style="font-family:Geist,sans-serif;font-weight:600;font-size:44px;letter-spacing:-.035em;margin:0">Geist 600: títulos</p>
     <p style="font-size:20px;margin:6px 0">DM Sans 400 / 700: textos y botones</p>
     <p style="font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--rosa);margin:6px 0">IBM Plex Mono: etiquetas y datos</p>
+
+    <h2>A quién le hablamos</h2>
+    <ul class="rules do">
+      <li><b>Al dueño de un auto particular</b> que quiere su auto en el mejor estado: el suyo, el que acaba de comprar o el que va a vender. No a las agencias: ya preparan sus propios autos.</li>
+      <li>Cada pieza parte de algo que esa persona ve en su auto (pintura opaca, faros amarillentos, olor, interior gastado) y termina en un solo pedido: el turno por WhatsApp.</li>
+      <li>Es una hipótesis tuya, todavía sin datos: mirá qué publicaciones generan mensajes y ajustá. Las historias personales sirven para generar confianza, no para vender.</li>
+    </ul>
 
     <h2>Cómo hablamos</h2>
     <ul class="rules do">
@@ -335,7 +347,59 @@ const FORMATOS = {
 /* Las fotos del celular pesan varios MB: se achican a 1600 px antes de usarlas. */
 function reducirFoto(file,max=1600){return new Promise((ok,err)=>{const r=new FileReader();r.onerror=err;r.onload=()=>{const im=new Image();im.onerror=err;im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.9))};im.src=r.result};r.readAsDataURL(file)})}
 const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/\n/g,"<br>");
-const foto = (src,extra="") => `<div class="foto ${src?"":"vacia"}" style="${src?`background-image:url('${src}')`:""}">${extra}</div>`;
+const encSt = e => { e=e||{}; const x=e.x??50, y=e.y??50, z=e.z||1; return `background-position:${x}% ${y}%;transform:scale(${z});transform-origin:${x}% ${y}%`; };
+const foto = (src,extra="",enc) => `<div class="foto ${src?"":"vacia"}">${src?`<div class="fimg" style="background-image:url('${src}');${encSt(enc)}"></div>`:""}${extra}</div>`;
+/* Imágenes de referencia (ilustraciones propias, sin internet): se insertan en cualquier campo de foto. */
+const REF_BASE=(t,sub,cuerpo)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080"><rect width="1080" height="1080" fill="#0a0a0a"/><text x="90" y="150" fill="#f5f5f5" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="58">${t}</text><text x="90" y="205" fill="#a3a3a3" font-family="Arial,Helvetica,sans-serif" font-size="30">${sub}</text>${cuerpo}</svg>`;
+const REF_TXT=(x,y,t,sz,col,w,anc)=>`<text x="${x}" y="${y}" fill="${col}" font-family="Arial,Helvetica,sans-serif" font-size="${sz}" font-weight="${w||400}" text-anchor="${anc||"start"}">${t}</text>`;
+function refCapas(){
+  const X=90,W=900,Y=330, caps=[["#d9e6ee",60,"Barniz"],["#ff2e93",80,"Color"],["#8f8f8f",60,"Base"],["#4a4a4a",90,"Chapa"]];
+  let y=Y,b="";
+  caps.forEach(([c,h])=>{b+=`<rect x="${X}" y="${y}" width="${W}" height="${h}" fill="${c}" ${c==="#d9e6ee"?'opacity=".55"':""}/>`;y+=h});
+  const R=[[270,40,"1","Superficial","Solo el barniz","Se corrige con pulido"],[540,110,"2","Media","Llega al color","Se mejora mucho"],[810,230,"3","Profunda","Llega a la base o la chapa","Puede no salir del todo"]];
+  R.forEach(([x,d,n,t,l1,l2])=>{
+    b+=`<polygon points="${x-26},${Y} ${x},${Y+d} ${x+26},${Y}" fill="#0a0a0a"/>`;
+    b+=`<circle cx="${x}" cy="690" r="26" fill="#ff2e93"/>`+REF_TXT(x,700,n,30,"#0a0a0a",700,"middle");
+    b+=REF_TXT(x,760,t,40,"#f5f5f5",700,"middle")+REF_TXT(x,805,l1,26,"#f5f5f5",400,"middle")+REF_TXT(x,845,l2,26,"#ff2e93",700,"middle");
+  });
+  [["#d9e6ee","Barniz (brillo)"],["#ff2e93","Color"],["#8f8f8f","Base"],["#4a4a4a","Chapa"]].forEach(([c,t],i)=>{
+    const x=90+i*230; b+=`<rect x="${x}" y="935" width="28" height="28" rx="6" fill="${c}"/>`+REF_TXT(x+42,959,t,26,"#a3a3a3");
+  });
+  return REF_BASE("Profundidad de las rayas","Corte de la pintura, de arriba hacia abajo",b);
+}
+function refSwirls(){
+  let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  let b=`<defs><radialGradient id="g" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#2a2a2a"/><stop offset="1" stop-color="#101010"/></radialGradient><clipPath id="c"><rect x="90" y="270" width="900" height="560" rx="28"/></clipPath></defs><rect x="90" y="270" width="900" height="560" rx="28" fill="url(#g)"/><g clip-path="url(#c)" fill="none" stroke-linecap="round">`;
+  for(let i=0;i<150;i++){
+    const cx=90+rnd()*900, cy=270+rnd()*560, r=14+rnd()*70, a0=rnd()*6.28, a1=a0+1.2+rnd()*2.4;
+    const x0=cx+r*Math.cos(a0), y0=cy+r*Math.sin(a0), x1=cx+r*Math.cos(a1), y1=cy+r*Math.sin(a1);
+    b+=`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${r.toFixed(1)} ${r.toFixed(1)} 0 ${a1-a0>3.14?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="#ffffff" stroke-opacity="${(0.12+rnd()*0.3).toFixed(2)}" stroke-width="${(1+rnd()*1.6).toFixed(1)}"/>`;
+  }
+  b+=`</g>`+REF_TXT(90,895,"Rayas finas en círculos, en el barniz.",32,"#f5f5f5",700)+REF_TXT(90,940,"Aparecen por lavar o secar mal. Se ven con el sol o con luz directa.",26,"#a3a3a3");
+  return REF_BASE("Marcas de lavado (swirls)","Vista de frente, con luz directa",b);
+}
+const REFS=[
+  {n:"Profundidad de las rayas (corte de la pintura)",svg:refCapas},
+  {n:"Marcas de lavado (swirls)",svg:refSwirls}
+];
+const refURI=f=>"data:image/svg+xml;base64,"+btoa(unescape(encodeURIComponent(f())));
+function refUI(cont,obj,k,redraw,rebuild){
+  const l=document.createElement("label");l.className="f";l.textContent="O usá una imagen de referencia";cont.appendChild(l);
+  const sel=document.createElement("select");
+  sel.innerHTML=`<option value="">Elegir ilustración…</option>`+REFS.map((r,i)=>`<option value="${i}">${r.n}</option>`).join("");
+  sel.onchange=()=>{ if(sel.value==="") return; obj[k]=refURI(REFS[+sel.value].svg); obj[k+"Enc"]={x:50,y:50,z:1}; rebuild(); redraw(); };
+  cont.appendChild(sel);
+}
+/* Controles de encuadre: zoom y posición de la foto dentro del marco. obj[k+"Enc"] = {x,y,z}. */
+function encuadreUI(cont,obj,k,redraw){
+  const e=obj[k+"Enc"]||(obj[k+"Enc"]={x:50,y:50,z:1});
+  const box=document.createElement("div"); box.className="encuadre";
+  const fila=(txt,prop,min,max,step)=>`<label>${txt}<input type="range" data-p="${prop}" min="${min}" max="${max}" step="${step}" value="${e[prop]}"></label>`;
+  box.innerHTML=`${fila("Zoom","z",1,3,0.05)}${fila("Horizontal","x",0,100,1)}${fila("Vertical","y",0,100,1)}<button type="button">Centrar</button>`;
+  box.querySelectorAll("input").forEach(i=>i.oninput=()=>{e[i.dataset.p]=+i.value;redraw()});
+  box.querySelector("button").onclick=()=>{e.x=50;e.y=50;e.z=1;box.querySelectorAll("input").forEach(i=>i.value=e[i.dataset.p]);redraw()};
+  cont.appendChild(box);
+}
 const foot = () => `<div class="foot"><img src="${LOGO}" alt="ALEZZA"><span>@alezzamdp · Mar del Plata</span></div>`;
 
 const PLANTILLAS = {
@@ -343,13 +407,13 @@ const PLANTILLAS = {
     campos:[["kicker","Etiqueta","text","EL MÁS PEDIDO"],["titulo","Título","area","Pack full"],["texto","Bajada","area","Detailing completo en Mar del Plata"],
       ["l1","Precio 1 · nombre","text","Auto"],["p1","Precio 1 · valor","text","$250.000"],["l2","Precio 2 · nombre","text","Camioneta"],["p2","Precio 2 · valor","text","$300.000"],
       ["cta","Botón","text","Pedí tu turno por WhatsApp"],["foto","Foto","foto",""]],
-    render:d=>`${foto(d.foto)}<span class="chip">${esc(d.kicker)}</span><h1 class="t">${esc(d.titulo)}</h1><p class="lead">${esc(d.texto)}</p>
+    render:d=>`${foto(d.foto,"",d.fotoEnc)}<span class="chip">${esc(d.kicker)}</span><h1 class="t">${esc(d.titulo)}</h1><p class="lead">${esc(d.texto)}</p>
       <div class="precios"><div class="precio"><span>${esc(d.l1)}</span><b>${esc(d.p1)}</b></div><div class="precio"><span>${esc(d.l2)}</span><b>${esc(d.p2)}</b></div></div>
       <span class="cta">${esc(d.cta)}</span>${foot()}`},
   antes:{n:"Antes y después",
     campos:[["titulo","Título","area","Corrección de rayas en 2 pasos"],["texto","Bajada","text","Mar del Plata"],["cta","Botón","text","Turnos por WhatsApp"],["fa","Foto ANTES","foto",""],["fb","Foto DESPUÉS","foto",""]],
     render:(d,f)=>`<span class="mono">Antes y después</span><h1 class="t">${esc(d.titulo)}</h1>
-      <div class="pair">${foto(d.fa,'<span class="tag">ANTES</span>')}${foto(d.fb,'<span class="tag">DESPUÉS</span>')}</div>
+      <div class="pair">${foto(d.fa,'<span class="tag">ANTES</span>',d.faEnc)}${foto(d.fb,'<span class="tag">DESPUÉS</span>',d.fbEnc)}</div>
       <p class="lead">${esc(d.texto)}</p><span class="cta">${esc(d.cta)}</span>${foot()}`},
   tip:{n:"Consejo de Bruno",
     campos:[["kicker","Etiqueta","text","TIP DE BRUNO"],["titulo","Pregunta","area","¿Cada cuánto conviene repetir el interior?"],["big","Respuesta grande","text","Cada 6 meses"],["texto","Detalle","area","Así se mantiene el auto cuidado con el paso del tiempo."],["fondo","Foto de fondo (opcional)","foto",""]],
@@ -368,7 +432,7 @@ const PLANTILLAS = {
 
 /* Banco de ideas: borradores con hechos que contó Bruno (su recorrido) y datos ya publicados en la web.
    Nada de cifras ni promesas inventadas. Usá *asteriscos* en las frases para resaltar en rosa. */
-const CATS = ["Mi recorrido","Lo que aprendí","Consejos del taller","Para conversar"];
+const CATS = ["Mi recorrido","Lo que aprendí","Consejos del taller","Para conversar","Para tu auto"];
 const IDEAS = [
   // --- Mi recorrido (frases)
   {c:0,t:"Recorrer agencias sin que me conozcan",p:"frase",f:"historia",d:{texto:"Recorrí agencias presentándome sin que nadie me conozca. Muchas veces me dijeron que no. *Volví igual.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
@@ -390,7 +454,6 @@ const IDEAS = [
   {c:1,t:"Una idea no es un negocio",p:"tip",f:"vertical",d:{kicker:"LO QUE APRENDÍ",titulo:"¿Tener una idea es tener un negocio?",big:"No siempre",texto:"Podés imaginar un servicio y no conseguir un solo cliente. Hay que probarlo."}},
   {c:1,t:"Cuando un cliente no contrata",p:"tip",f:"historia",d:{kicker:"LO QUE APRENDÍ",titulo:"¿Qué mirar cuando un cliente no contrata?",big:"Tu propuesta",texto:"A veces no es el cliente: la propuesta no es clara, el precio no tiene sentido o falta confianza."}},
   {c:1,t:"Cuando te dicen que no",p:"tip",f:"vertical",d:{kicker:"LO QUE APRENDÍ",titulo:"¿Qué hago cuando me dicen que no?",big:"Otro enfoque",texto:"Modificar la propuesta, buscar otro cliente u otra oportunidad. Pero sin repetir lo mismo."}},
-  {c:1,t:"Cómo entrar a una agencia",p:"tip",f:"cuadrado",d:{kicker:"LO QUE APRENDÍ",titulo:"¿Qué abre la puerta de una agencia?",big:"Confianza",texto:"No alcanza con una buena idea. Hay que demostrar con trabajo."}},
   // --- Consejos del taller (datos de la web y de lo que contó el dueño)
   {c:2,t:"Cada cuánto repetir el interior",p:"tip",f:"historia",d:{kicker:"TIP DE BRUNO",titulo:"¿Cada cuánto conviene repetir el interior?",big:"Cada 6 meses",texto:"Así el auto se mantiene cuidado con el paso del tiempo."}},
   {c:2,t:"Después de corregir la pintura",p:"tip",f:"vertical",d:{kicker:"TIP DE BRUNO",titulo:"¿Qué se hace después de corregir la pintura?",big:"Sellarla",texto:"Con sellador acrílico o cerámico, según lo que necesite el auto, para proteger el trabajo."}},
@@ -403,9 +466,23 @@ const IDEAS = [
   {c:3,t:"Me gustan los autos, el detail y los eventos",p:"frase",f:"cuadrado",d:{texto:"Me gustan los autos, el detail y los eventos. *Desde acá te cuento todo.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
   {c:3,t:"Un evento al que fui",p:"frase",f:"historia",d:{texto:"Estuve en [nombre del evento]. *Lo que más me gustó:* [completá con tu experiencia].",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
   {c:3,t:"Preguntale a la comunidad",p:"frase",f:"historia",d:{texto:"¿Qué auto te gustaría ver preparado en el taller? *Contame.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
-  {c:3,t:"Si vas a vender tu auto",p:"tip",f:"historia",d:{kicker:"DESDE LA VENTA",titulo:"Si vas a vender tu auto, ¿qué mirás primero?",big:"El estado",texto:"Presentación e interior pesan en cómo lo ve el comprador. Te cuento qué conviene hacer y qué no."}}
+  {c:3,t:"Si vas a vender tu auto",p:"tip",f:"historia",d:{kicker:"DESDE LA VENTA",titulo:"Si vas a vender tu auto, ¿qué mirás primero?",big:"El estado",texto:"Presentación e interior pesan en cómo lo ve el comprador. Te cuento qué conviene hacer y qué no."}},
+  // --- Para tu auto (le hablan al dueño de un auto particular; todo sale de la web y de lo que contó el dueño)
+  {c:4,t:"Pintura opaca aunque esté limpia",p:"tip",f:"vertical",d:{kicker:"PARA TU AUTO",titulo:"¿Tu auto se ve opaco aunque lo laves?",big:"Brillo",texto:"El abrillantado en 1 paso le devuelve brillo y profundidad de color a una pintura sana."}},
+  {c:4,t:"Rayas y marcas de lavado",p:"tip",f:"vertical",d:{kicker:"PARA TU AUTO",titulo:"¿Rayas finas y marcas que no salen lavando?",big:"Corrección",texto:"En 2 pasos se corrige entre el 80 y el 90 % de las rayas. Las muy profundas pueden no salir del todo."}},
+  {c:4,t:"Faros amarillentos",p:"tip",f:"vertical",d:{kicker:"PARA TU AUTO",titulo:"¿Los faros se ven amarillentos?",big:"Pulido de ópticas",texto:"Faros transparentes y sin amarillento. Se pulean las ópticas y listo."}},
+  {c:4,t:"Olor o manchas en las butacas",p:"tip",f:"vertical",d:{kicker:"PARA TU AUTO",titulo:"¿Manchas u olor en los asientos?",big:"Limpieza profunda",texto:"Mascotas, chicos, humedad: el uso deja marcas que un lavado común no saca."}},
+  {c:4,t:"Compraste un usado",p:"tip",f:"historia",d:{kicker:"PARA TU AUTO",titulo:"¿Compraste un usado y querés empezar de cero?",big:"Interior",texto:"Con el saneamiento del habitáculo, plásticos y textiles vuelven a su acabado original."}},
+  {c:4,t:"El trabajo se protege",p:"tip",f:"vertical",d:{kicker:"PARA TU AUTO",titulo:"¿Qué se hace después de corregir la pintura?",big:"Sellado",texto:"Después de corregir la pintura, lo ideal es sellarla con sellador acrílico o cerámico, según lo que necesite el auto."}},
+  {c:4,t:"Sin sorpresas",p:"frase",f:"vertical",d:{texto:"Antes de empezar te explico hasta dónde vamos a corregir tu auto. *Y si se nos pasa un detalle, lo resolvemos.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:4,t:"Tu auto en su mejor estado",p:"frase",f:"historia",d:{texto:"Tu auto puede estar en su mejor estado. *Primero lo revisamos juntos* y te digo qué conviene hacer.",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:4,t:"Pack básico",p:"servicio",f:"vertical",d:{kicker:"EL MÁS PEDIDO",titulo:"Pack básico",texto:"Lavado premium, interior, faros y abrillantado",l1:"Auto",p1:"$180.000",l2:"Camioneta",p2:"$220.000",cta:"Pedí tu turno por WhatsApp"}},
+  {c:4,t:"Lavado técnico para mantener",p:"servicio",f:"vertical",d:{kicker:"MANTENIMIENTO",titulo:"Lavado técnico",texto:"Para un auto que ya está cuidado y querés mantener así",l1:"Auto",p1:"$45.000",l2:"Camioneta",p2:"$60.000",cta:"Pedí tu turno por WhatsApp"}},
+  {c:4,t:"Precios a la vista",p:"frase",f:"vertical",d:{texto:"Los precios están publicados en alezza.com.ar: uno para auto y otro para camioneta. *Sin sorpresas.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:4,t:"Contanos cómo te fue",p:"frase",f:"historia",d:{texto:"Si trajiste tu auto al taller, contanos con sinceridad cómo te fue en Google. *Tu opinión ayuda a otros a decidir.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}},
+  {c:4,t:"¿Qué es lo primero que arreglarías?",p:"frase",f:"historia",d:{texto:"Si pudieras mejorar una sola cosa de tu auto hoy, ¿cuál sería? *Contame.*",nombre:"Bruno",rol:"ALEZZA · Mar del Plata"}}
 ];
-const estado = {formato:"historia",plantilla:"servicio",tema:"oscuro",datos:{},cat:0,tags:null,tagsKey:null,cap:"",capEditado:false};
+const estado = {formato:"historia",plantilla:"servicio",tema:"oscuro",datos:{},cat:4,tags:null,tagsKey:null,cap:"",capEditado:false};
 /* Hashtags: pocos y relevantes (Instagram permite hasta 5 por publicación, según medios; no lo pude confirmar en una página oficial). Marca + ciudad + lo que muestra la publicación. */
 const TAG_GRUPOS={"Marca y ciudad":["#alezzamdp","#marDelPlata","#mdp"],"Servicio":["#detailing","#detailingmdp","#estéticavehicular","#pulidodeautos","#correccióndepintura"],"Autos":["#autos","#ventadeautos","#eventosdeautos"],"Personal":["#emprendedor"]};
 const TAGS_POR={
@@ -444,7 +521,8 @@ function dibujar(){
   if(estado.modo==="car" && typeof dibujarCar==="function") return dibujarCar();
   const F=FORMATOS[estado.formato], P=PLANTILLAS[estado.plantilla], d=datosDe(estado.plantilla);
   const bgSrc = d.fondo || (estado.plantilla==="evento" ? d.foto : "");
-  const bg = bgSrc ? `<div class="bgimg" style="background-image:url('${bgSrc}')"></div>` : "";
+  const bgEnc = d.fondo ? d.fondoEnc : d.fotoEnc;
+  const bg = bgSrc ? `<div class="bgimg" style="background-image:url('${bgSrc}');${encSt(bgEnc)}"></div>` : "";
   const st=`width:${F.w}px;height:${F.h}px;--pt:${F.pt}px;--pb:${F.pb}px;--px:${F.px}px;--gap:${F.gap}px;--f-t:${F.t}px;--f-lead:${F.lead}px;--f-chip:${F.chip}px;--f-mono:${F.mono}px;--f-precio:${F.precio}px;--f-cta:${F.cta}px;--f-foot:${F.foot}px;--logo:${F.logo}px;--f-big:${F.big}px;--f-quote:${F.quote}px`;
   document.getElementById("art").innerHTML=`<div class="art ${estado.tema==="claro"?"claro":""} ${exp.grano?"":"sg"} ${F.css}" id="pieza" style="${st}">${bg}<div class="in">${P.render(d)}</div></div>`;
   { const cp=document.getElementById("pCap"); if(cp&&!estado.capEditado){ cp.value=captionPieza(); estado.cap=cp.value; } }
@@ -501,9 +579,10 @@ function controles(){
   PLANTILLAS[estado.plantilla].campos.forEach(([k,lab,tipo])=>{
     const l=document.createElement("label");l.className="f";l.textContent=lab;c.appendChild(l);
     if(tipo==="foto"){const i=document.createElement("input");i.type="file";i.accept="image/*";
-      i.onchange=()=>{const fl=i.files[0];if(!fl)return;reducirFoto(fl).then(u=>{d[k]=u;controles();dibujar()}).catch(()=>alert("No se pudo leer esa foto. Probá con otra."))};c.appendChild(i);
+      i.onchange=()=>{const fl=i.files[0];if(!fl)return;reducirFoto(fl).then(u=>{d[k]=u;d[k+"Enc"]={x:50,y:50,z:1};controles();dibujar()}).catch(()=>alert("No se pudo leer esa foto. Probá con otra."))};c.appendChild(i);
       {const nt=document.createElement("p");nt.className="sub";nt.style.margin="4px 0 0";nt.textContent=AVISO_PATENTE;c.appendChild(nt)}
-      if(d[k]){const q=document.createElement("button");q.textContent="Quitar foto";q.className="seg";q.style.cssText="margin-top:6px;padding:6px 10px;border-radius:8px;border:1px solid var(--ui-line);background:none;color:var(--ui-fg);cursor:pointer";q.onclick=()=>{d[k]="";controles();dibujar()};c.appendChild(q)}
+      if(estado.plantilla!=="frase") refUI(c,d,k,dibujar,controles);
+      if(d[k]){const q=document.createElement("button");q.textContent="Quitar foto";q.className="seg";q.style.cssText="margin-top:6px;padding:6px 10px;border-radius:8px;border:1px solid var(--ui-line);background:none;color:var(--ui-fg);cursor:pointer";q.onclick=()=>{d[k]="";controles();dibujar()};c.appendChild(q); if(estado.plantilla!=="frase") encuadreUI(c,d,k,dibujar)}
     } else {const e=document.createElement(tipo==="area"?"textarea":"input");if(tipo!=="area")e.type="text";e.value=d[k];e.oninput=()=>{d[k]=e.value;dibujar()};c.appendChild(e)}
   });
   c.insertAdjacentHTML("beforeend",`<label class="f">Texto para el post (caption)</label><textarea id="pCap" style="min-height:120px"></textarea><label class="f">Hashtags (máximo 5)</label><div class="chips" id="pTags"></div><button class="azar" id="pCopy" type="button">Copiar texto con hashtags</button>`);
@@ -570,12 +649,12 @@ const HINTS={
   "Confianza":"Qué incluye y cómo lo hacés. Tres puntos como máximo.",
   "Prueba":"Una foto real o un caso. Patentes siempre difuminadas.",
   "Acción":"Un solo pedido: escribir, reservar o guardar. Con precio si es una venta.",
-  "Gancho":"La primera frase tiene que dar ganas de seguir leyendo.",
-  "Contexto":"Dónde estabas y qué querías lograr.",
-  "Conflicto":"Lo que salió mal o lo que costó.",
-  "Duda":"Lo que pensaste en ese momento. Sin dramatizar.",
-  "Giro":"Qué hiciste distinto después.",
-  "Aprendizaje":"Una sola idea que la otra persona se pueda llevar.",
+  "Gancho":"Arrancá con un momento real y puntual: dónde estabas, qué día, qué pasó. Una escena, no una frase armada.",
+  "Contexto":"Dónde estabas y qué querías lograr. Poné un detalle que solo vos sabés: un lugar, una persona, un número real.",
+  "Conflicto":"Lo que salió mal de verdad, con lo que dijeron o hicieron. Sin dramatizar ni inventar nada.",
+  "Duda":"Lo que pensaste y sentiste en ese momento, tal cual. Que se note que sos una persona.",
+  "Giro":"Qué hiciste distinto después, con un ejemplo concreto que pasó de verdad.",
+  "Aprendizaje":"Una sola idea que te dejó lo que viviste, dicha como se la contarías a un amigo.",
   "Cierre":"Una invitación suave: conversar, seguirte o contar su caso. Sin presionar."
 };
 const BLANCO={
@@ -606,6 +685,15 @@ const CAR_IDEAS=[
    S("texto","Confianza",{kicker:"TIEMPOS Y GARANTÍA",titulo:"Hasta 2 días, con garantía",texto:"Depende de lo que haya que hacer en cada auto. Hay garantía sobre los detalles que se puedan pasar por alto."}),
    S("foto","Prueba",{kicker:"ASÍ SALE",titulo:"Un auto que pasó por el taller",texto:"Trabajo real, Mar del Plata."}),
    S("cierre","Acción",{kicker:"PEDÍ TU TURNO",titulo:"Pack full",l1:"Auto",p1:"$250.000",l2:"Camioneta",p2:"$300.000",cta:"Escribime por WhatsApp"})]},
+ {tipo:"embudo",t:"Los 3 packs comparados: técnico, básico y full",slides:()=>[
+   S("portada","Atención",{kicker:"ELEGÍ BIEN",titulo:"¿Lavado técnico, pack básico o pack full?",texto:"Deslizá y te muestro qué incluye cada uno"}),
+   S("texto","Interés",{kicker:"1 · LAVADO TÉCNICO",titulo:"Para mantener un auto ya cuidado",texto:"- Prelavado con foam lance\n- Llantas y cubiertas\n- Cera de protección"}),
+   S("texto","Interés",{kicker:"2 · PACK BÁSICO",titulo:"El más pedido",texto:"- Lavado premium\n- Acondicionado interior\n- Pulido de faros\n- Abrillantado"}),
+   S("texto","Deseo",{kicker:"3 · PACK FULL",titulo:"Detailing completo",texto:"- Limpieza interior profunda\n- Vano motor\n- Desodorización\n- Corrección de pintura"}),
+   S("texto","Confianza",{kicker:"LOS PRECIOS",titulo:"Auto / camioneta",texto:"- Lavado técnico: $45.000 / $60.000\n- Pack básico: $180.000 / $220.000\n- Pack full: $250.000 / $300.000"}),
+   S("texto","Confianza",{kicker:"CÓMO ELEGIR",titulo:"Según cómo está tu auto",texto:"- Ya está cuidado: lavado técnico\n- Interior y pintura piden más: pack básico\n- Hace años sin un trabajo completo: pack full"}),
+   S("texto","Confianza",{kicker:"TIEMPOS Y GARANTÍA",titulo:"Pack full: hasta 2 días",texto:"Depende de lo que haya que hacer en cada auto. Hay garantía sobre los detalles que se puedan pasar por alto."}),
+   S("cierre","Acción",{kicker:"PEDÍ TU TURNO",titulo:"Contame cómo está tu auto y te digo cuál conviene",cta:"Escribime por WhatsApp"})]},
  {tipo:"embudo",t:"Corrección de rayas en 2 pasos",slides:()=>[
    S("portada","Atención",{kicker:"PINTURA",titulo:"¿Rayas finas y marcas de lavado en la pintura?",texto:"Deslizá"}),
    S("texto","Interés",{kicker:"DOS NIVELES",titulo:"No es lo mismo pulir que corregir",texto:"El abrillantado (1 paso) devuelve brillo a una pintura sana. La corrección (2 pasos) trabaja primero las marcas del barniz."}),
@@ -625,6 +713,34 @@ const CAR_IDEAS=[
    S("texto","Confianza",{kicker:"LO QUE NO PROMETO",titulo:"Ni un precio ni un porcentaje",texto:"El detailing mejora la presentación, pero el precio de venta depende del mercado."}),
    S("texto","Confianza",{kicker:"LO QUE SÍ HAGO",titulo:"Te cuento qué conviene",texto:"Lo reviso de punta a punta y te digo qué conviene hacer y qué no, antes de acordar el trabajo."}),
    S("cierre","Acción",{kicker:"PEDÍ TU TURNO",titulo:"Pack básico o Pack full",l1:"Pack básico (auto)",p1:"$180.000",l2:"Pack full (auto)",p2:"$250.000",cta:"Escribime por WhatsApp"})]},
+ {tipo:"embudo",pil:4,t:"Lo que un lavado común no saca",slides:()=>[
+   S("portada","Atención",{kicker:"PARA TU AUTO",titulo:"Lo limpiás y igual no se ve bien. ¿Por qué?",texto:"Deslizá"}),
+   S("texto","Problema",{kicker:"LO QUE QUEDA",titulo:"Hay cosas que lavar no saca",texto:"- Opacidad y marcas de lavado en la pintura\n- Faros amarillentos\n- Manchas y olor en las butacas\n- Un vano motor con grasa"}),
+   S("texto","Interés",{kicker:"TIENE SOLUCIÓN",titulo:"Cada cosa se trata distinto",texto:"No es un lavado más largo: es pulir la pintura, pulir los faros, limpiar a fondo el interior y el motor."}),
+   S("texto","Deseo",{kicker:"POR SEPARADO",titulo:"Elegís solo lo que tu auto necesita",texto:"- Abrillantado (1 paso): $120.000\n- Pulido de ópticas: $60.000\n- Butacas: $40.000\n- Motor: $45.000\nPrecios de auto."}),
+   S("texto","Confianza",{kicker:"SIN SORPRESAS",titulo:"Te explico hasta dónde llega cada trabajo",texto:"Las rayas muy profundas pueden no salir del todo. Y hay garantía sobre los detalles que se puedan pasar por alto."}),
+   S("foto","Prueba",{kicker:"ASÍ QUEDA",titulo:"Un trabajo real del taller",texto:"Mar del Plata."}),
+   S("cierre","Acción",{kicker:"PEDÍ TU TURNO",titulo:"Contame qué le notás a tu auto y te digo qué conviene",cta:"Escribime por WhatsApp"})]},
+ {tipo:"embudo",pil:4,t:"Tu auto, en su mejor estado",slides:()=>[
+   S("portada","Atención",{kicker:"PARA TU AUTO",titulo:"¿Cuándo fue la última vez que tu auto recibió un trabajo completo?",texto:"Deslizá"}),
+   S("texto","Problema",{kicker:"CON EL USO",titulo:"El auto se va gastando sin que lo notes",texto:"La pintura pierde brillo, el interior se ensucia y el motor junta tierra."}),
+   S("texto","Interés",{kicker:"TRES NIVELES",titulo:"Elegís según cómo está",texto:"- Ya está cuidado: lavado técnico\n- Interior y pintura piden más: pack básico\n- Hace años sin un trabajo completo: pack full"}),
+   S("texto","Deseo",{kicker:"EL PACK FULL",titulo:"Detailing completo",texto:"- Limpieza interior profunda\n- Vano motor\n- Desodorización\n- Corrección de pintura"}),
+   S("texto","Confianza",{kicker:"DESPUÉS",titulo:"Cómo mantenerlo",texto:"Sellar la pintura corregida con un sellador acrílico o cerámico y repetir el interior cada 6 meses."}),
+   S("cierre","Acción",{kicker:"PEDÍ TU TURNO",titulo:"Pack full",l1:"Auto",p1:"$250.000",l2:"Camioneta",p2:"$300.000",cta:"Escribime por WhatsApp"})]},
+ {tipo:"embudo",pil:4,t:"¿Qué servicio necesita tu auto?",slides:()=>[
+   S("portada","Atención",{kicker:"PARA TU AUTO",titulo:"¿Lavado, pack básico o pack full? Así elegís",texto:"Deslizá"}),
+   S("texto","Interés",{kicker:"YA ESTÁ CUIDADO",titulo:"Lavado técnico",texto:"Prelavado con foam lance, llantas y cubiertas, y cera de protección. Para mantener un auto que ya está bien cuidado."}),
+   S("texto","Deseo",{kicker:"INTERIOR Y PINTURA",titulo:"Pack básico",texto:"Lavado premium, acondicionado interior, pulido de faros y abrillantado. Es el más pedido."}),
+   S("texto","Deseo",{kicker:"HACE AÑOS SIN UN TRABAJO COMPLETO",titulo:"Pack full",texto:"Limpieza interior profunda, vano motor, desodorización y corrección de pintura."}),
+   S("texto","Confianza",{kicker:"LOS PRECIOS",titulo:"Auto / camioneta",texto:"- Lavado técnico: $45.000 / $60.000\n- Pack básico: $180.000 / $220.000\n- Pack full: $250.000 / $300.000"}),
+   S("cierre","Acción",{kicker:"PEDÍ TU TURNO",titulo:"Contame cómo está tu auto y te digo cuál conviene",cta:"Escribime por WhatsApp"})]},
+ {tipo:"embudo",pil:4,t:"Compraste un usado: empezá de cero",slides:()=>[
+   S("portada","Atención",{kicker:"PARA TU AUTO",titulo:"¿Compraste un usado? Empezalo de cero",texto:"Deslizá"}),
+   S("texto","Problema",{kicker:"LO QUE NO SABÉS",titulo:"No sabés cómo lo usaron antes",texto:"Interior, olores y pintura pueden venir con años de uso."}),
+   S("texto","Interés",{kicker:"EL PRIMER PASO",titulo:"Interior y pintura",texto:"El saneamiento del habitáculo devuelve plásticos y textiles a su acabado original. El abrillantado le devuelve brillo a la pintura."}),
+   S("texto","Confianza",{kicker:"EL PACK BÁSICO",titulo:"Todo junto",texto:"- Lavado premium\n- Acondicionado interior\n- Pulido de faros\n- Abrillantado"}),
+   S("cierre","Acción",{kicker:"PEDÍ TU TURNO",titulo:"Pack básico",l1:"Auto",p1:"$180.000",l2:"Camioneta",p2:"$220.000",cta:"Escribime por WhatsApp"})]},
  {tipo:"historia",t:"Recorrer agencias sin que me conozcan",slides:()=>[
    S("portada","Gancho",{kicker:"MI HISTORIA",titulo:"Recorrí agencias sin que nadie me conozca",texto:"Deslizá"}),
    S("texto","Contexto",{kicker:"AL PRINCIPIO",titulo:"Entraba, me presentaba y ofrecía algo",texto:"Una agencia, después otra, y otra."}),
@@ -635,7 +751,7 @@ const CAR_IDEAS=[
    S("cierre","Cierre",{kicker:"CONTAME",titulo:"Si estás empezando algo, ¿cómo vas?",cta:"Escribime o seguime"})]},
  {tipo:"historia",t:"Por qué creé ALEZZA",slides:()=>[
    S("portada","Gancho",{kicker:"MI HISTORIA",titulo:"Por qué creé ALEZZA",texto:"Deslizá"}),
-   S("texto","Contexto",{kicker:"LA IDEA",titulo:"Un servicio profesional",texto:"Para particulares, vendedores y agencias. No quería que fuera solo lavar autos."}),
+   S("texto","Contexto",{kicker:"LA IDEA",titulo:"Un servicio profesional",texto:"Para quien quiere su auto en el mejor estado. No quería que fuera solo lavar autos."}),
    S("texto","Conflicto",{kicker:"LO QUE PASÓ",titulo:"Conseguir trabajo fue más difícil",texto:"Me equipé y aprendí, pero los clientes no aparecían."}),
    S("texto","Duda",{kicker:"LO QUE PENSÉ",titulo:"Hubo días sin sentido",texto:"Me pregunté si mis precios estaban mal o si me faltaba experiencia."}),
    S("texto","Giro",{kicker:"LO QUE HICE",titulo:"Seguí ajustando",texto:"Probé propuestas, busqué otros clientes y fui aprendiendo."}),
@@ -692,7 +808,7 @@ function slideHTML(s,i,n){
   switch(s.lay){
     case "portada": return `${top}<div class="grow"></div>${chip}<h1 class="t xl">${esc(s.titulo)}</h1><div class="body">${fmtT(s.texto)}</div><div class="grow"></div>${bot}`;
     case "big": return `${top}<div class="grow"></div>${mono}<div class="big">${esc(s.big)}</div><div class="body fg">${fmtT(s.texto)}</div><div class="grow"></div>${bot}`;
-    case "foto": return `${top}${mono}${foto(s.foto)}<h2 class="t md">${esc(s.titulo)}</h2><div class="body">${fmtT(s.texto)}</div>${bot}`;
+    case "foto": return `${top}${mono}${foto(s.foto,"",s.fotoEnc)}<h2 class="t md">${esc(s.titulo)}</h2><div class="body">${fmtT(s.texto)}</div>${bot}`;
     case "cierre": {
       const pr=(s.p1||s.p2)?`<div class="precios">${s.p1?`<div class="precio"><span>${esc(s.l1)}</span><b>${esc(s.p1)}</b></div>`:""}${s.p2?`<div class="precio"><span>${esc(s.l2)}</span><b>${esc(s.p2)}</b></div>`:""}</div>`:"";
       return `${top}<div class="grow"></div>${chip}<h1 class="t">${esc(s.titulo)}</h1>${pr}${s.cta?`<span class="cta">${esc(s.cta)}</span>`:""}<div class="grow"></div>${foot()}`;
@@ -704,7 +820,8 @@ function dibujarCar(){
   const F=FORMATOS[car.formato], n=car.slides.length; if(!n) return;
   car.i=Math.max(0,Math.min(car.i,n-1)); const s=car.slides[car.i];
   const fs=s.fondo||(s.lay==="portada"?s.foto:"");
-  const bg=fs?`<div class="bgimg" style="background-image:url('${fs}')"></div>`:"";
+  const fe=s.fondo?s.fondoEnc:s.fotoEnc;
+  const bg=fs?`<div class="bgimg" style="background-image:url('${fs}');${encSt(fe)}"></div>`:"";
   document.getElementById("art").innerHTML=`<div class="art ${car.tema==="claro"?"claro":""} ${exp.grano?"":"sg"} ${F.css}" id="pieza" style="${varsF(F)}">${bg}<div class="in">${slideHTML(s,car.i,n)}</div></div>`;
   document.getElementById("nPos").textContent=`${car.i+1} / ${n}`;
   ajustar();
@@ -744,6 +861,7 @@ function editorCar(){
   root.innerHTML=`
   <label class="f">Tipo de carrusel</label>
   <div class="seg" id="cTipo">${sg([["embudo","Embudo de venta","Para vender"],["historia","Historia","Con narrativa"]],car.tipo)}</div>
+  ${car.tipo==="historia"?`<div class="hintbox"><b>Una historia tiene que ser tuya y verdadera.</b> Las que vienen armadas son un punto de partida: reemplazá cada diapositiva con algo que te pasó de verdad (lugar, momento, qué dijeron, qué sentiste). Hablá en primera persona, como se lo contarías a alguien en persona. Nada inventado ni exagerado.</div>`:""}
   <section class="ideas" style="margin-top:12px"><h3>Ideas de carrusel</h3><p>${car.tipo==="embudo"?"Pensados como embudo: atención, interés, deseo y acción.":"Pensados como historia: gancho, conflicto, giro y cierre suave."}</p><div class="lista" id="cLista"></div></section>
   <label class="f">Formato</label>
   <div class="seg" id="cFmt">${sg([["vertical","Post 3:4","1080×1440"],["post","Post 4:5","1080×1350"],["cuadrado","Cuadrado","1080×1080"]],car.formato)}</div>
@@ -786,9 +904,10 @@ function editorCar(){
   CAMPOS[sl.lay].forEach(k=>{
     const l=document.createElement("label");l.className="f";l.textContent=ROT[k];ed.appendChild(l);
     if(k==="foto"||k==="fondo"){const i=document.createElement("input");i.type="file";i.accept="image/*";
-      i.onchange=()=>{const fl=i.files[0];if(!fl)return;reducirFoto(fl).then(u=>{sl[k]=u;editorCar();dibujarCar()}).catch(()=>alert("No se pudo leer esa foto. Probá con otra."))};ed.appendChild(i);
+      i.onchange=()=>{const fl=i.files[0];if(!fl)return;reducirFoto(fl).then(u=>{sl[k]=u;sl[k+"Enc"]={x:50,y:50,z:1};editorCar();dibujarCar()}).catch(()=>alert("No se pudo leer esa foto. Probá con otra."))};ed.appendChild(i);
       {const nt=document.createElement("p");nt.className="sub";nt.style.margin="4px 0 0";nt.textContent=AVISO_PATENTE;ed.appendChild(nt)}
-      if(sl[k]){const q=document.createElement("button");q.type="button";q.textContent="Quitar foto";q.style.cssText="margin-top:6px;padding:6px 10px;border-radius:8px;border:1px solid var(--ui-line);background:none;color:var(--ui-fg);cursor:pointer";q.onclick=()=>{sl[k]="";editorCar();dibujarCar()};ed.appendChild(q)}
+      refUI(ed,sl,k,dibujarCar,editorCar);
+      if(sl[k]){const q=document.createElement("button");q.type="button";q.textContent="Quitar foto";q.style.cssText="margin-top:6px;padding:6px 10px;border-radius:8px;border:1px solid var(--ui-line);background:none;color:var(--ui-fg);cursor:pointer";q.onclick=()=>{sl[k]="";editorCar();dibujarCar()};ed.appendChild(q); encuadreUI(ed,sl,k,dibujarCar)}
     } else {
       const e=document.createElement(AREA.has(k)?"textarea":"input"); if(!AREA.has(k)) e.type="text";
       if(k==="cta"){e.setAttribute("list","ctaSug")}
@@ -844,7 +963,7 @@ document.getElementById("nNext").onclick=()=>{car.i=(car.i+1)%car.slides.length;
 </script>
 <script>
 /* ===================== GENERADOR DE IDEAS (sin conexión) ===================== */
-const PILARES=["Mi recorrido","Taller y detail","Vender y comprar autos","Eventos y comunidad"];
+const PILARES=["Mi recorrido","Taller y detail","Vender y comprar autos","Eventos y comunidad","Para tu auto"];
 /* Ideas de contenido escritas con hechos de Bruno y de la web. fmt = formato sugerido. uso = abre algo ya armado en el estudio. */
 const IDEAS_CONT=[
  {pil:0,fmt:"Carrusel · Historia",t:"Cómo es presentarte en una agencia sin que te conozcan",gancho:"Entré a una agencia sin conocer a nadie. Esto fue lo que pasó.",idea:"Contá una visita real: qué ofreciste, qué te dijeron y qué cambiarías hoy.",cta:"Preguntá: ¿alguna vez empezaste algo desde cero?",uso:{car:"Recorrer agencias sin que me conozcan"}},
@@ -853,7 +972,7 @@ const IDEAS_CONT=[
  {pil:0,fmt:"Carrusel · Historia",t:"Insistir no es lo mismo que acertar",gancho:"Seguir intentando no significa que todas mis decisiones fueran correctas.",idea:"Reconocé un error real sin dramatizar y qué harías distinto. Es la parte que más conecta.",cta:"Preguntá: ¿en qué estás insistiendo vos?",uso:{car:"Insistir no es lo mismo que acertar"}},
  {pil:0,fmt:"Carrusel · Historia",t:"Dónde busqué clientes cuando no entraban trabajos",gancho:"Cuando no entraban trabajos, probé con otras puertas.",idea:"Agencias, vendedores, particulares y alquiler de vehículos: qué encontraste en cada una.",cta:"Preguntá: ¿a quién le sirve lo que hacés?",uso:{car:"Dónde busqué clientes cuando no entraban trabajos"}},
  {pil:0,fmt:"Carrusel · Historia",t:"Mi primer auto para vender",gancho:"Mi primer auto para vender lo choqué.",idea:"Contalo sin heroísmo: lo que sentiste y lo que cambió en cómo decidís hoy.",cta:"Preguntá si les pasó algo parecido.",uso:{car:"Mi primer auto para vender"}},
- {pil:0,fmt:"Historia",t:"Por qué creé ALEZZA",gancho:"No quería que ALEZZA fuera solo lavar autos.",idea:"Para quién la pensaste (particulares, vendedores, agencias) y qué fue más difícil de lo que imaginabas.",cta:"Invitá a seguirte para ver cómo trabajás hoy.",uso:{car:"Por qué creé ALEZZA"}},
+ {pil:0,fmt:"Historia",t:"Por qué creé ALEZZA",gancho:"No quería que ALEZZA fuera solo lavar autos.",idea:"Para quién la pensaste hoy: el dueño de un auto que lo quiere en su mejor estado. Y qué fue más difícil de lo que imaginabas.",cta:"Invitá a seguirte para ver cómo trabajás hoy.",uso:{car:"Por qué creé ALEZZA"}},
  {pil:0,fmt:"Post",t:"Me sentí fuera de lugar",gancho:"Me sentí fuera de lugar entre gente con su negocio ya armado.",idea:"Una foto tuya y dos frases honestas. Aclará qué hiciste después.",cta:"Pedí que cuenten cuándo se sintieron así.",uso:{pieza:"Me sentí fuera de lugar"}},
  {pil:1,fmt:"Carrusel · Embudo",t:"Pack full: qué incluye y cuánto sale",gancho:"¿Hace años que tu auto no recibe un trabajo completo?",idea:"Siete diapositivas: problema, solución, qué incluye, tiempos, prueba y precio.",cta:"Escribime por WhatsApp.",uso:{car:"Pack full: de auto descuidado a auto listo"}},
  {pil:1,fmt:"Carrusel · Embudo",t:"Corrección de rayas: 1 paso o 2 pasos",gancho:"¿Rayas finas y marcas de lavado en la pintura?",idea:"Diferencia entre abrillantado y corrección, hasta dónde llega y por qué se sella.",cta:"Pedí tu turno por WhatsApp.",uso:{car:"Corrección de rayas en 2 pasos"}},
@@ -872,7 +991,18 @@ const IDEAS_CONT=[
  {pil:3,fmt:"Historia",t:"Un evento al que fui",gancho:"Estuve en [nombre del evento].",idea:"Tres o cuatro fotos o videos cortos, y qué fue lo que más te gustó.",cta:"Preguntá a qué evento deberías ir.",uso:{pieza:"Un evento al que fui"}},
  {pil:3,fmt:"Historia",t:"¿Qué auto querés ver preparado?",gancho:"¿Qué auto te gustaría ver preparado en el taller?",idea:"Dejá una caja de preguntas y respondé con el auto que más piden.",cta:"Contame en los comentarios.",uso:{pieza:"Preguntale a la comunidad"}},
  {pil:3,fmt:"Post",t:"Quién está detrás de ALEZZA",gancho:"Soy Bruno, el pibe detrás de ALEZZA.",idea:"Una foto tuya y tres cosas que te gustan: autos, vender, detail y eventos.",cta:"Invitá a seguirte.",uso:{pieza:"Me gustan los autos, el detail y los eventos"}},
- {pil:3,fmt:"Historia",t:"Pregunta de la semana",gancho:"¿Cada cuánto limpiás el interior de tu auto?",idea:"Encuesta en historias y después respondés con el dato de los 6 meses.",cta:"Votá en la encuesta."}
+ {pil:3,fmt:"Historia",t:"Pregunta de la semana",gancho:"¿Cada cuánto limpiás el interior de tu auto?",idea:"Encuesta en historias y después respondés con el dato de los 6 meses.",cta:"Votá en la encuesta."},
+ {pil:4,fmt:"Carrusel · Embudo",t:"Lo que un lavado común no saca",gancho:"Lo limpiás y igual no se ve bien. ¿Por qué?",idea:"Opacidad, faros amarillentos, olor en butacas y motor con grasa: qué se hace en cada caso y cuánto cuesta por separado.",cta:"Escribime por WhatsApp.",uso:{car:"Lo que un lavado común no saca"}},
+ {pil:4,fmt:"Carrusel · Embudo",t:"Tu auto, en su mejor estado",gancho:"¿Cuándo fue la última vez que tu auto recibió un trabajo completo?",idea:"Tres niveles (lavado técnico, pack básico, pack full) y cómo mantener el resultado.",cta:"Escribime por WhatsApp.",uso:{car:"Tu auto, en su mejor estado"}},
+ {pil:4,fmt:"Carrusel · Embudo",t:"Compraste un usado: empezá de cero",gancho:"¿Compraste un usado? Empezalo de cero.",idea:"Qué se trabaja primero en un auto que no conocés: interior y pintura.",cta:"Pedí tu turno por WhatsApp.",uso:{car:"Compraste un usado: empezá de cero"}},
+ {pil:4,fmt:"Post",t:"Pintura opaca aunque esté limpia",gancho:"¿Tu auto se ve opaco aunque lo laves?",idea:"Un antes y después de un abrillantado, con el servicio y Mar del Plata en el texto.",cta:"Pedí tu turno por WhatsApp.",uso:{pieza:"Pintura opaca aunque esté limpia"}},
+ {pil:4,fmt:"Post",t:"Faros amarillentos",gancho:"¿Los faros se ven amarillentos?",idea:"Un faro antes y después. Hoy el pulido de ópticas figura como servicio suelto en la web.",cta:"Pedí tu turno por WhatsApp.",uso:{pieza:"Faros amarillentos"}},
+ {pil:4,fmt:"Post",t:"Olor o manchas en las butacas",gancho:"¿Manchas u olor en los asientos?",idea:"Una butaca antes y después. Mencioná mascotas, chicos y humedad, que son las causas que figuran en la web.",cta:"Pedí tu turno por WhatsApp.",uso:{pieza:"Olor o manchas en las butacas"}},
+ {pil:4,fmt:"Historia",t:"Sin sorpresas",gancho:"Antes de empezar te explico hasta dónde vamos a corregir tu auto.",idea:"Filmá esa charla con el dueño: qué se corrige y qué puede no salir.",cta:"Escribime por WhatsApp.",uso:{pieza:"Sin sorpresas"}},
+ {pil:4,fmt:"Carrusel · Embudo",t:"¿Qué servicio necesita tu auto?",gancho:"¿Lavado, pack básico o pack full? Así elegís.",idea:"Una diapositiva por servicio, con lo que incluye, y los precios a la vista. Los precios publicados son tu diferencia frente a otros talleres.",cta:"Escribime por WhatsApp.",uso:{car:"¿Qué servicio necesita tu auto?"}},
+ {pil:4,fmt:"Post",t:"Precios a la vista",gancho:"Los precios están publicados en alezza.com.ar.",idea:"Un post simple: uno para auto y otro para camioneta, sin letra chica.",cta:"Mirá los precios en la web.",uso:{pieza:"Precios a la vista"}},
+ {pil:4,fmt:"Historia",t:"Contanos cómo te fue",gancho:"Si trajiste tu auto, contanos cómo te fue.",idea:"Pedí la opinión con el link de Google en una historia, sin ofrecer nada a cambio ni pedir cinco estrellas: Google borra reseñas incentivadas.",cta:"Dejá tu opinión sincera.",uso:{pieza:"Contanos cómo te fue"}},
+ {pil:4,fmt:"Historia",t:"¿Qué es lo primero que arreglarías?",gancho:"Si pudieras mejorar una sola cosa de tu auto, ¿cuál sería?",idea:"Caja de preguntas en historias. Las respuestas te dicen qué contar y qué servicio mostrar después.",cta:"Contame.",uso:{pieza:"¿Qué es lo primero que arreglarías?"}}
 ];
 /* Reels: guion con gancho, pasos, texto en pantalla y cierre. Sin cifras ni promesas inventadas. */
 const REELS=[
@@ -890,11 +1020,15 @@ const REELS=[
  {pil:2,t:"Qué miro primero en un auto",dur:"20 a 30 s",gancho:"Esto es lo primero que miro de un auto.",pasos:["Recorré el auto con la cámara: pintura, interior, faros.","Decí qué te dice cada cosa.","Cerrá con una pregunta a la gente."],pantalla:"Pintura · Interior · Faros",audio:"Tu voz.",caption:"Lo primero que se mira de un auto. ¿Y vos qué mirás?",cta:"Comentá"},
  {pil:0,t:"Entré a una agencia y me dijeron que no",dur:"30 a 45 s",gancho:"Entré a una agencia sin conocer a nadie.",pasos:["Hablale a cámara, sin música.","Contá una visita real en dos frases: qué ofreciste y qué te dijeron.","Cerrá con lo que aprendiste: volver con otra propuesta, no repetir la misma."],pantalla:"Lo que aprendí de un no",audio:"Tu voz, sin música.",caption:"Me dijeron que no muchas veces. Esto aprendí.",cta:"Contame tu experiencia"},
  {pil:0,t:"Mi primer auto para vender",dur:"30 a 45 s",gancho:"Mi primer auto para vender lo choqué.",pasos:["Hablale a cámara con calma.","Contá qué esperabas y qué pasó, sin dramatizar.","Cerrá con lo que cambió en cómo decidís hoy."],pantalla:"Mi primer auto",audio:"Tu voz.",caption:"Un golpe duro. Esto aprendí.",cta:"¿Te pasó algo parecido?"},
- {pil:0,t:"Por qué creé ALEZZA",dur:"30 a 40 s",gancho:"No quería que ALEZZA fuera solo lavar autos.",pasos:["Mostrá el taller de fondo.","Contá la idea: un servicio profesional para particulares, vendedores y agencias.","Cerrá con lo que seguís aprendiendo."],pantalla:"ALEZZA · Mar del Plata",audio:"Tu voz.",caption:"Por qué creé ALEZZA.",cta:"Seguime para ver cómo trabajo"},
+ {pil:0,t:"Por qué creé ALEZZA",dur:"30 a 40 s",gancho:"No quería que ALEZZA fuera solo lavar autos.",pasos:["Mostrá el taller de fondo.","Contá la idea: un servicio profesional para quien quiere su auto en el mejor estado.","Cerrá con lo que seguís aprendiendo."],pantalla:"ALEZZA · Mar del Plata",audio:"Tu voz.",caption:"Por qué creé ALEZZA.",cta:"Seguime para ver cómo trabajo"},
  {pil:0,t:"Lo que me enseñaron los rechazos, en 3 cosas",dur:"25 a 35 s",gancho:"Tres cosas que aprendí de los rechazos.",pasos:["Texto en pantalla: 1. Entender al otro.","Texto en pantalla: 2. Cambiar la propuesta.","Texto en pantalla: 3. Generar confianza. Cerrá con una pregunta."],pantalla:"1 · 2 · 3",audio:"Tu voz o texto con música.",caption:"Tres cosas que aprendí de los rechazos.",cta:"¿Cuál te sirve a vos?"},
  {pil:0,t:"Gustar el rubro no alcanza",dur:"20 a 30 s",gancho:"Una cosa es que te guste un rubro y otra vivir de él.",pasos:["Hablale a cámara.","Contá qué te gusta del rubro y qué todavía estás aprendiendo.","Cerrá con una pregunta."],pantalla:"Gustar ≠ vivir de",audio:"Tu voz.",caption:"Me gusta el rubro. Vivir de él es otra cosa.",cta:"Comentá tu caso"},
  {pil:3,t:"Un evento de autos: lo que vi",dur:"20 a 30 s",gancho:"Mirá lo que vi en [nombre del evento].",pasos:["Filmá cuatro planos cortos del lugar.","Un plano tuyo contando qué te gustó.","Cerrá con una pregunta."],pantalla:"[Nombre del evento]",audio:"Ruido ambiente o música.",caption:"Estuve en [evento]. Lo que más me gustó: [completá].",cta:"¿A cuál voy la próxima?"},
  {pil:3,t:"¿Qué auto preparamos la próxima?",dur:"10 a 15 s",gancho:"¿Qué auto querés ver en el taller?",pasos:["Mostrá dos o tres autos que pasaron por el taller.","Preguntá cuál les gustaría ver.","Pedí que lo comenten."],pantalla:"¿Cuál elegís?",audio:"Tu voz o música ágil.",caption:"Decime qué auto querés ver preparado.",cta:"Comentá"},
+ {pil:4,t:"Lo que un lavado común no saca",dur:"20 a 30 s",gancho:"Lo lavaste y igual no se ve bien.",pasos:["Plano de la pintura opaca, un faro amarillento o una butaca manchada.","Mostrá el trabajo que corresponde a cada cosa: pulido, ópticas, limpieza profunda.","Cerrá con el resultado, de frente."],pantalla:"Lo que lavar no saca",audio:"Tu voz o música ágil.",caption:"Opacidad, faros amarillentos, manchas y olores: no salen lavando. Detailing en Mar del Plata.",cta:"Escribime por WhatsApp"},
+ {pil:4,t:"Tu auto en su mejor estado",dur:"20 a 30 s",gancho:"Así queda un auto después de un trabajo completo.",pasos:["Plano del auto como llega.","Cortes del proceso: interior, motor, pintura.","Plano final de frente y el nombre del pack."],pantalla:"Pack full · Mar del Plata",audio:"Música tranquila.",caption:"Un trabajo completo: interior profundo, vano motor, desodorización y corrección de pintura.",cta:"Pedí tu turno por WhatsApp"},
+ {pil:4,t:"Compraste un usado: por dónde empezar",dur:"15 a 25 s",gancho:"Compraste un usado. Empezá por acá.",pasos:["Hablale a cámara frente a un auto.","Explicá: interior y pintura. El saneamiento del habitáculo y el abrillantado.","Cerrá: el pack básico los incluye."],pantalla:"Interior y pintura",audio:"Tu voz.",caption:"Si compraste un usado, empezá por el interior y la pintura.",cta:"Escribime por WhatsApp"},
+ {pil:4,t:"Cómo mantener el brillo",dur:"15 a 20 s",gancho:"Después de corregir la pintura, falta un paso.",pasos:["Mostrá la pintura corregida.","Explicá: lo ideal es sellarla con sellador acrílico o cerámico, según el auto.","Sumá: el interior conviene repetirlo cada 6 meses."],pantalla:"Sellar + interior cada 6 meses",audio:"Tu voz.",caption:"Sellar la pintura y repetir el interior cada 6 meses.",cta:"Guardalo"},
  {pil:3,t:"Quién está detrás de ALEZZA",dur:"20 a 30 s",gancho:"Soy Bruno, el pibe detrás de ALEZZA.",pasos:["Presentate en una frase.","Mostrá tres cosas que te gustan: autos, vender, detail y eventos.","Cerrá invitando a seguirte."],pantalla:"Bruno · ALEZZA",audio:"Tu voz.",caption:"Soy Bruno. Autos, detail, venta y eventos.",cta:"Seguime"}
 ];
 /* Pool de contenido: lo escrito + lo ya armado en el estudio que no esté arriba */
@@ -902,8 +1036,8 @@ const POOL=[...IDEAS_CONT];
 (()=>{
   const usados=new Set(IDEAS_CONT.flatMap(x=>[x.uso&&x.uso.pieza,x.uso&&x.uso.car]).filter(Boolean));
   const limpio=s=>String(s||"").replace(/\*/g,"");
-  IDEAS.forEach(i=>{ if(!usados.has(i.t)) POOL.push({pil:i.c===2?1:i.c===3?3:0,fmt:PLANTILLAS[i.p].n,t:i.t,gancho:limpio(i.d.texto||i.d.titulo),idea:"Ya está armada en el estudio: abrila y adaptala con tu foto.",cta:"",uso:{pieza:i.t}}); });
-  CAR_IDEAS.forEach(x=>{ if(!usados.has(x.t)) POOL.push({pil:x.tipo==="embudo"?1:0,fmt:"Carrusel · "+(x.tipo==="embudo"?"Embudo":"Historia"),t:x.t,gancho:limpio(x.slides()[0].titulo),idea:"Ya está armado en el estudio: abrilo y adaptalo.",cta:"",uso:{car:x.t}}); });
+  IDEAS.forEach(i=>{ if(!usados.has(i.t)) POOL.push({pil:i.c===2?1:i.c===3?3:i.c===4?4:0,fmt:PLANTILLAS[i.p].n,t:i.t,gancho:limpio(i.d.texto||i.d.titulo),idea:"Ya está armada en el estudio: abrila y adaptala con tu foto.",cta:"",uso:{pieza:i.t}}); });
+  CAR_IDEAS.forEach(x=>{ if(!usados.has(x.t)) POOL.push({pil:x.pil!==undefined?x.pil:x.tipo==="embudo"?1:0,fmt:"Carrusel · "+(x.tipo==="embudo"?"Embudo":"Historia"),t:x.t,gancho:limpio(x.slides()[0].titulo),idea:"Ya está armado en el estudio: abrilo y adaptalo.",cta:"",uso:{car:x.t}}); });
 })();
 const gen={pil:-1,visto:{c:new Set(),r:new Set()},modo:"c"};
 function sacar(arr,n,k){
